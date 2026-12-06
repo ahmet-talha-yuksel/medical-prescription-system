@@ -6,16 +6,16 @@ function invalidInput(message) {
 
 export function validatePrescriptionInput(patientReference, items) {
     if (typeof patientReference !== 'string' || patientReference.trim().length === 0 || patientReference.length > 100) {
-        invalidInput('Geçerli bir hasta referansı gerekiyor (1-100 karakter).');
+        invalidInput('A valid patient reference is required (1-100 characters).');
     }
 
     if (!Array.isArray(items) || items.length === 0) {
-        invalidInput('Geçerli bir ilaç listesi gerekiyor.');
+        invalidInput('A non-empty medicine list is required.');
     }
 
     for (const item of items) {
     if (!item || !Number.isInteger(item.medicineId) || item.medicineId <= 0) {
-      invalidInput('Geçerli bir ilaç seçmelisiniz.');
+      invalidInput('Please select a valid medicine.');
     }
 
     if (
@@ -23,15 +23,15 @@ export function validatePrescriptionInput(patientReference, items) {
       item.dosage.trim().length === 0 ||
       item.dosage.trim().length > 100
     ) {
-      invalidInput('Doz bilgisi 1–100 karakter olmalıdır.');
+      invalidInput('Dosage must be between 1 and 100 characters.');
     }
 
     if (!Number.isInteger(item.quantity) || item.quantity <= 0) {
-      invalidInput('İlaç miktarı pozitif bir tam sayı olmalıdır.');
+      invalidInput('Medicine quantity must be a positive integer.');
     }
 
     if (item.instructions != null && typeof item.instructions !== 'string') {
-      invalidInput('Kullanım açıklaması metin olmalıdır.');
+      invalidInput('Usage instructions must be text.');
     }
   }
 }
