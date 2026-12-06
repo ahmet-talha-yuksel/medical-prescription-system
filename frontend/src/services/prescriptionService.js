@@ -1,4 +1,9 @@
-// TODO: Add prescription requests through the shared API client.
-const prescriptionService = {};
+import api from './api.js';
+
+const prescriptionService = {
+  getAll() {
+    return api.get('/prescriptions');
+  },
+};
 
 export default prescriptionService;

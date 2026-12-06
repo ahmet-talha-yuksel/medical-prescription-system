@@ -20,9 +20,9 @@ try {
     [
       {
         medicineId: 1,
-        dosage: 'Test doz bilgisi',
+        dosage: 'Test dosage',
         quantity: 2,
-        instructions: 'Yazılım testi',
+        instructions: 'Software test',
       },
     ]
   );
@@ -36,14 +36,14 @@ try {
   assert.equal(detail.items.length, 1);
   assert.equal(detail.items[0].quantity, 2);
 
-  console.log('Oluşturma ve detay testi geçti.');
+  console.log('Creation and details test passed.');
 
   await assert.rejects(
     () => getPrescriptionById(2, prescriptionId),
     { status: 404 }
   );
 
-  console.log('Başka doktorun erişimini engelleme testi geçti.');
+  console.log('Other-doctor access restriction test passed.');
 
   await deleteDraftPrescription(doctorId, prescriptionId);
 
@@ -52,13 +52,13 @@ try {
     { status: 404 }
   );
 
-  console.log('Taslak silme testi geçti.');
+  console.log('Draft deletion test passed.');
   const testItems = [
   {
     medicineId: 1,
-    dosage: 'Test doz bilgisi',
+    dosage: 'Test dosage',
     quantity: 2,
-    instructions: 'Yazılım testi',
+    instructions: 'Software test',
   },
 ];
 
@@ -85,7 +85,7 @@ assert.equal(updated.status, 'draft');
 assert.equal(updated.items.length, 1);
 assert.equal(updated.items[0].quantity, 5);
 
-console.log('Taslak güncelleme testi geçti.');
+console.log('Draft update test passed.');
 
 await submitPrescription(doctorId, prescriptionId);
 
@@ -93,7 +93,7 @@ const submitted = await getPrescriptionById(doctorId, prescriptionId);
 
 assert.equal(submitted.status, 'pending');
 
-console.log('Eczacıya gönderme testi geçti.');
+console.log('Submission to pharmacy test passed.');
 
 await assert.rejects(
   () => updateDraftPrescription(
@@ -110,10 +110,10 @@ await assert.rejects(
   { status: 409 }
 );
 
-console.log('Gönderilen reçeteyi düzenleme ve silme engeli testi geçti.');
+console.log('Submitted prescription update and deletion restrictions test passed.');
 
 } catch (error) {
-  console.error('Test başarısız:', error.message);
+  console.error('Test failed:', error.message);
   process.exitCode = 1;
 } finally {
   try {

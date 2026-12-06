@@ -6,12 +6,12 @@ const router = Router();
 router.get('/', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
-            message: 'Yetkisiz erişim. Lütfen giriş yapın.',
+            message: 'Unauthorized access. Please sign in.',
         });
     }
     if (req.user.role !== 'doctor') {
         return res.status(403).json({
-            message: 'Yetkisiz erişim. Sadece doktorlar reçete oluşturabilir.',
+            message: 'Access denied. Only doctors can create prescriptions.',
         });
     }
     try {
@@ -19,9 +19,9 @@ router.get('/', async (req, res) => {
         
         return res.status(200).json(prescriptions);
     } catch (error) {
-        console.error('Reçeteler alınırken hata oluştu:', error.code ?? error.name);
+        console.error('Error loading prescriptions:', error.code ?? error.name);
         return res.status(500).json({
-            message: 'Reçeteler alınırken sunucu hatası oluştu.',
+            message: 'A server error occurred while loading prescriptions.',
         });
     }
 });
@@ -29,12 +29,12 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
-            message: 'Yetkisiz erişim. Lütfen giriş yapın.',
+            message: 'Unauthorized access. Please sign in.',
         });
     }
     if (req.user.role !== 'doctor') {
         return res.status(403).json({
-            message: 'Yetkisiz erişim. Sadece doktorlar reçete oluşturabilir.',
+            message: 'Access denied. Only doctors can create prescriptions.',
         });
     }
     try {
@@ -51,12 +51,12 @@ router.post('/', async (req, res) => {
     }
 
     console.error(
-      'Reçete oluşturulurken hata oluştu:',
+      'Error creating prescription:',
       error.code ?? error.name
     );
 
     return res.status(500).json({
-      message: 'Reçete oluşturulurken sunucu hatası oluştu.',
+      message: 'A server error occurred while creating the prescription.',
     });
   }
 });
@@ -64,12 +64,12 @@ router.post('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
-            message: 'Yetkisiz erişim. Lütfen giriş yapın.',
+            message: 'Unauthorized access. Please sign in.',
         });
     }
     if (req.user.role !== 'doctor') {
         return res.status(403).json({
-            message: 'Yetkisiz erişim. Sadece doktorlar reçete görüntüleyebilir.',
+            message: 'Access denied. Only doctors can view prescriptions.',
         });
     }
     try {
@@ -83,9 +83,9 @@ router.get('/:id', async (req, res) => {
                 message: error.message,
             });
         }
-        console.error('Reçete alınırken hata oluştu:', error.code ?? error.name);
+        console.error('Error loading prescription:', error.code ?? error.name);
         return res.status(500).json({
-            message: 'Reçete detayi alinamadi.',
+            message: 'Could not load prescription details.',
         });
     }
 });
@@ -93,13 +93,13 @@ router.get('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({
-      message: 'Giriş yapmalısınız.',
+      message: 'Please sign in.',
     });
   }
 
   if (req.user.role !== 'doctor') {
     return res.status(403).json({
-      message: 'Bu işlem için doktor yetkisi gerekiyor.',
+      message: 'Doctor access is required for this action.',
     });
   }
 
@@ -120,10 +120,10 @@ router.delete('/:id', async (req, res) => {
       });
     }
 
-    console.error('Reçete silme hatası:', error.code ?? error.name);
+    console.error('Error deleting prescription:', error.code ?? error.name);
 
     return res.status(500).json({
-      message: 'Reçete silinemedi.',
+      message: 'Could not delete the prescription.',
     });
   }
 });
@@ -131,12 +131,12 @@ router.delete('/:id', async (req, res) => {
 router.put('/:id', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({
-      message: 'Giriş yapmalısınız.',
+      message: 'Please sign in.',
     });
   }
   if (req.user.role !== 'doctor') {
     return res.status(403).json({
-      message: 'Bu işlem için doktor yetkisi gerekiyor.',
+      message: 'Doctor access is required for this action.',
     });
   }
   try {
@@ -157,9 +157,9 @@ router.put('/:id', async (req, res) => {
         message: error.message,
       });
     }
-    console.error('Reçete güncellenirken hata oluştu:', error.code ?? error.name);
+    console.error('Error updating prescription:', error.code ?? error.name);
     return res.status(500).json({
-      message: 'Reçete güncellenemedi.',
+      message: 'Could not update the prescription.',
     });
   }
 });
@@ -167,13 +167,13 @@ router.put('/:id', async (req, res) => {
 router.post('/:id/submit', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({
-      message: 'Giriş yapmalısınız.',
+      message: 'Please sign in.',
     });
   }
 
   if (req.user.role !== 'doctor') {
     return res.status(403).json({
-      message: 'Bu işlem için doktor yetkisi gerekiyor.',
+      message: 'Doctor access is required for this action.',
     });
   }
 
@@ -197,10 +197,10 @@ router.post('/:id/submit', async (req, res) => {
       });
     }
 
-    console.error('Reçete gönderme hatası:', error.code ?? error.name);
+    console.error('Error submitting prescription:', error.code ?? error.name);
 
     return res.status(500).json({
-      message: 'Reçete gönderilemedi.',
+      message: 'Could not submit the prescription.',
     });
   }
 });

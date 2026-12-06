@@ -3,7 +3,7 @@ import {validatePrescriptionInput} from '../validators/prescriptionValidator.js'
 
 export async function getPrescriptionsByDoctor(doctorId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
 
   const [rows] = await pool.execute(
@@ -24,7 +24,7 @@ export async function getPrescriptionsByDoctor(doctorId) {
 
 export async function createDraftPrescription(doctorId, patientReference, items) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
 
   validatePrescriptionInput(patientReference, items);
@@ -71,10 +71,10 @@ export async function createDraftPrescription(doctorId, patientReference, items)
 
 export async function getPrescriptionById(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
   if (!Number.isInteger(prescriptionId) || prescriptionId <= 0) {
-    const error = new Error('Geçerli bir reçete kimliği gerekiyor.');
+    const error = new Error('A valid prescription ID is required.');
     error.status = 400;
     throw error;
   }
@@ -87,7 +87,7 @@ export async function getPrescriptionById(doctorId, prescriptionId) {
   );
 
   if (rows.length === 0) {
-    const error = new Error('Reçete bulunamadı veya yetkisiz erişim.');
+    const error = new Error('Prescription not found or access denied.');
     error.status = 404;
     throw error;
   }
@@ -109,11 +109,11 @@ export async function getPrescriptionById(doctorId, prescriptionId) {
 
 export async function deleteDraftPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
 
   if (!Number.isInteger(prescriptionId) || prescriptionId <= 0) {
-    const error = new Error('Geçerli bir reçete kimliği gerekiyor.');
+    const error = new Error('A valid prescription ID is required.');
     error.status = 400;
     throw error;
   }
@@ -132,13 +132,13 @@ export async function deleteDraftPrescription(doctorId, prescriptionId) {
     );
 
     if (rows.length === 0) {
-      const error = new Error('Reçete bulunamadı.');
+      const error = new Error('Prescription not found.');
       error.status = 404;
       throw error;
     }
 
     if (rows[0].status !== 'draft') {
-      const error = new Error('Yalnızca taslak reçeteler silinebilir.');
+      const error = new Error('Only draft prescriptions can be deleted.');
       error.status = 409;
       throw error;
     }
@@ -167,11 +167,11 @@ export async function updateDraftPrescription(
   items
 ) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
 
   if (!Number.isInteger(prescriptionId) || prescriptionId <= 0) {
-    const error = new Error('Geçerli bir reçete kimliği gerekiyor.');
+    const error = new Error('A valid prescription ID is required.');
     error.status = 400;
     throw error;
   }
@@ -192,13 +192,13 @@ export async function updateDraftPrescription(
     );
 
     if (rows.length === 0) {
-      const error = new Error('Reçete bulunamadı.');
+      const error = new Error('Prescription not found.');
       error.status = 404;
       throw error;
     }
 
     if (rows[0].status !== 'draft') {
-      const error = new Error('Yalnızca taslak reçeteler düzenlenebilir.');
+      const error = new Error('Only draft prescriptions can be edited.');
       error.status = 409;
       throw error;
     }
@@ -246,11 +246,11 @@ export async function updateDraftPrescription(
 
 export async function submitPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
-    throw new Error('Geçerli bir doktor kimliği gerekiyor.');
+    throw new Error('A valid doctor ID is required.');
   }
 
   if (!Number.isInteger(prescriptionId) || prescriptionId <= 0) {
-    const error = new Error('Geçerli bir reçete kimliği gerekiyor.');
+    const error = new Error('A valid prescription ID is required.');
     error.status = 400;
     throw error;
   }
@@ -269,13 +269,13 @@ export async function submitPrescription(doctorId, prescriptionId) {
     );
 
     if (rows.length === 0) {
-      const error = new Error('Reçete bulunamadı.');
+      const error = new Error('Prescription not found.');
       error.status = 404;
       throw error;
     }
 
     if (rows[0].status !== 'draft') {
-      const error = new Error('Yalnızca taslak reçeteler gönderilebilir.');
+      const error = new Error('Only draft prescriptions can be submitted.');
       error.status = 409;
       throw error;
     }
