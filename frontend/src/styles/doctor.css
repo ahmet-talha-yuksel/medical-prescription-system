@@ -100,3 +100,121 @@
   padding: 10px 16px;
   cursor: pointer;
 }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.prescription-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.success-message {
+  padding: 12px 16px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.medicine-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.medicine-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.medicine-results button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.medicine-results button:hover,
+.medicine-results button:focus-visible {
+  background: #eff6ff;
+}
+
+.medicine-stock {
+  color: #64748b;
+  font-size: 0.9em;
+}
+
+.prescription-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.prescription-meta dt {
+  font-weight: 600;
+  color: #475569;
+}
+
+.prescription-meta dd {
+  margin: 0;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.status-draft { background: #f1f5f9; color: #475569; }
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-approved { background: #dbeafe; color: #1e40af; }
+.status-filled { background: #dcfce7; color: #166534; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+.button-danger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.prescription-field .stock-warning {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+}

@@ -1,6 +1,37 @@
+/*
+ * Prescription database logic for doctors.
+ * Every function takes the doctorId, so a doctor can only see or change
+ * their own prescriptions.
+ * Status flow: draft -> pending (submitted) -> approved / filled / cancelled.
+ * Doctors can edit, delete or submit only "draft" prescriptions.
+ *
+ * Errors with error.status (400, 404, 409) are sent to the user as-is by the routes.
+ * Other errors become a 500 "server error".
+ */
 import pool from '../db.js';
 import {validatePrescriptionInput} from '../validators/prescriptionValidator.js';
 
+
+// Checks that every medicineId in the list exists in the medicines table.
+// Without this, MySQL would give a foreign key error (500) for a wrong id.
+async function assertMedicinesExist(connection, items) {
+  const ids = [...new Set(items.map((item) => item.medicineId))];
+  const placeholders = ids.map(() => '?').join(', ');
+
+  const [rows] = await connection.execute(
+    `SELECT id FROM medicines WHERE id IN (${placeholders})`,
+    ids
+  );
+
+  if (rows.length !== ids.length) {
+    const error = new Error('One or more selected medicines do not exist.');
+    error.status = 400;
+    throw error;
+  }
+}
+
+
+// Screen 3: list of the doctor's prescriptions, newest first.
 export async function getPrescriptionsByDoctor(doctorId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -22,6 +53,8 @@ export async function getPrescriptionsByDoctor(doctorId) {
   return rows;
 }
 
+// Screen 4: creates a new prescription with status "draft" and its medicine items.
+// Uses a transaction: if one item fails, nothing is saved.
 export async function createDraftPrescription(doctorId, patientReference, items) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -33,6 +66,8 @@ export async function createDraftPrescription(doctorId, patientReference, items)
 
   try {
     await connection.beginTransaction();
+
+    await assertMedicinesExist(connection, items);
 
     const [result] = await connection.execute(
       "INSERT INTO prescriptions (doctor_id, patient_reference, status) VALUES (?, ?, 'draft')",
@@ -69,6 +104,8 @@ export async function createDraftPrescription(doctorId, patientReference, items)
   }
 }
 
+// Screen 5: one prescription with its medicines (name, unit and stock included).
+// Returns 404 if it does not exist or belongs to another doctor.
 export async function getPrescriptionById(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -94,10 +131,19 @@ export async function getPrescriptionById(doctorId, prescriptionId) {
 
   const prescription = rows[0];
 
-  const [items] = await pool.execute(
-    `SELECT medicine_id, dosage, quantity, instructions
-     FROM prescription_items
-     WHERE prescription_id = ?`,
+    const [items] = await pool.execute(
+    `SELECT
+       pi.medicine_id,
+       m.name AS medicine_name,
+       m.unit,
+       m.stock_quantity,
+       pi.dosage,
+       pi.quantity,
+       pi.instructions
+     FROM prescription_items pi
+     JOIN medicines m ON m.id = pi.medicine_id
+     WHERE pi.prescription_id = ?
+     ORDER BY pi.id`,
     [prescriptionId]
   );
 
@@ -107,6 +153,8 @@ export async function getPrescriptionById(doctorId, prescriptionId) {
   };
 }
 
+// Deletes a draft. Its items are deleted automatically (ON DELETE CASCADE).
+// Returns 409 if the prescription is not a draft anymore.
 export async function deleteDraftPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -160,6 +208,9 @@ export async function deleteDraftPrescription(doctorId, prescriptionId) {
   }
 }
 
+// Edit mode of Screen 4: updates a draft.
+// The old items are deleted and the new list is inserted again.
+// FOR UPDATE locks the row, so two requests cannot change it at the same time.
 export async function updateDraftPrescription(
   doctorId,
   prescriptionId,
@@ -203,6 +254,8 @@ export async function updateDraftPrescription(
       throw error;
     }
 
+    await assertMedicinesExist(connection, items);
+
     await connection.execute(
       `UPDATE prescriptions
        SET patient_reference = ?, updated_at = CURRENT_TIMESTAMP
@@ -244,6 +297,9 @@ export async function updateDraftPrescription(
   }
 }
 
+// "Submit to pharmacy": changes status from "draft" to "pending".
+// The saved items are checked again before submitting.
+// After this, the pharmacist (Person 2) can see and fill it.
 export async function submitPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');

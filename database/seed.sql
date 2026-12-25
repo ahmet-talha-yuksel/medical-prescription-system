@@ -1,4 +1,4 @@
-USE medical_prescription_ststem;
+USE medical_prescription_system;
 
 INSERT INTO medicines (name,unit, stock_quantity) VALUES
 ('Demo Medicine 1', 'box', 1),
