@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Pill, RefreshCw, Search, X } from 'lucide-react';
 import medicineService from '../../services/medicineService.js';
 
 /**
  * Searchable medicine picker used in each prescription item.
  * Props:
  *  - id: unique id for the search input (label association)
- *  - selectedMedicine: { id, name, unit } or null
+ *  - selectedMedicine: { id, name, unit, stockQuantity } or null
  *  - onSelect: called with the chosen medicine, or null to clear the selection
  */
 export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
@@ -50,25 +51,34 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
   // The user clicked a result. Send it to the form and clear the search box.
   // (Server fields use snake_case: stock_quantity. Our form uses camelCase: stockQuantity.)
   function handleSelect(medicine) {
-    onSelect({ id: medicine.id, name: medicine.name, unit: medicine.unit,stockQuantity: medicine.stock_quantity, });
+    onSelect({
+      id: medicine.id,
+      name: medicine.name,
+      unit: medicine.unit,
+      stockQuantity: medicine.stock_quantity,
+    });
     setQuery('');
     setResults([]);
   }
 
-  // A medicine is already selected: show its name and a "Change" button.
+  // A medicine is already selected: show it as a chip with a "Change" button.
   if (selectedMedicine) {
     return (
-      <div className="prescription-field">
-        <span className="field-label">Medicine</span>
-        <div className="medicine-selected">
-          <span>
-            {selectedMedicine.name}
-            {selectedMedicine.unit && ` (${selectedMedicine.unit})`}
-          </span>
-          <button type="button" onClick={() => onSelect(null)}>
-            Change
-          </button>
-        </div>
+      <div className="medicine-search medicine-selected">
+        <span className="sr-only">Selected medicine:</span>
+        <span className="medicine-chip">
+          <Pill size={18} aria-hidden="true" />
+          {selectedMedicine.name}
+          {selectedMedicine.unit && ` (${selectedMedicine.unit})`}
+        </span>
+        <button
+          type="button"
+          className="button button-secondary button-small"
+          onClick={() => onSelect(null)}
+        >
+          <RefreshCw size={16} aria-hidden="true" />
+          Change
+        </button>
       </div>
     );
   }
@@ -77,29 +87,47 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
   const visibleResults = canSearch ? results : [];
 
   return (
-    <div className="prescription-field">
-      <label htmlFor={id}>Medicine</label>
-      <input
-        id={id}
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder="Type at least 2 letters to search"
-        autoComplete="off"
-      />
+    <div className="medicine-search">
+      <label htmlFor={id} className="sr-only">Search medicine</label>
 
-      {searching && <small>Searching...</small>}
-      {error && <small role="alert">{error}</small>}
+      <div className="medicine-search-box">
+        <Search size={18} aria-hidden="true" />
+        <input
+          id={id}
+          type="text"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search medicine (at least 2 letters)"
+          autoComplete="off"
+        />
+        {query && (
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => setQuery('')}
+            aria-label="Clear search"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      {searching && <small className="search-status">Searching...</small>}
+      {error && <small className="search-status" role="alert">{error}</small>}
       {canSearch && !searching && !error && visibleResults.length === 0 && (
-        <small>No medicines found.</small>
+        <small className="search-status">No medicines found.</small>
       )}
 
+      {/* Dropdown with the search results */}
       {visibleResults.length > 0 && (
         <ul className="medicine-results">
           {visibleResults.map((medicine) => (
             <li key={medicine.id}>
               <button type="button" onClick={() => handleSelect(medicine)}>
-                {medicine.name}
+                <Pill size={18} className="muted-icon" aria-hidden="true" />
+                <span className="medicine-name">
+                  {medicine.name} ({medicine.unit})
+                </span>
                 <span className="medicine-stock">
                   Stock: {medicine.stock_quantity} {medicine.unit}
                 </span>

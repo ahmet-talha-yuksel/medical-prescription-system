@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { ArrowLeft, Calendar, FileText, Pencil, Pill, Plus, Send, Trash2, User } from 'lucide-react';
 import Alert from '../../components/common/Alert.jsx';
 import Button from '../../components/common/Button.jsx';
 import Modal from '../../components/common/Modal.jsx';
+import PageTitle from '../../components/doctor/PageTitle.jsx';
+import StatusBadge from '../../components/doctor/StatusBadge.jsx';
+import SuccessMessage from '../../components/doctor/SuccessMessage.jsx';
 import prescriptionService from '../../services/prescriptionService.js';
-import { statusLabels } from '../../utils/prescriptionStatus.js';
+import { formatDateTime } from '../../utils/formatDate.js';
 import '../../styles/doctor.css';
 
 /*
@@ -104,86 +108,143 @@ export default function PrescriptionDetail() {
     );
   }
 
-  // Only drafts can be changed. After submit, the doctor cannot change it.
+    // Only drafts can be changed. After submit, the doctor cannot change it.
   const isDraft = prescription.status === 'draft';
 
   return (
     <section className="doctor-page">
-      <Link to="/doctor/prescriptions">← Back to my prescriptions</Link>
+      <Link className="back-link" to="/doctor/prescriptions">
+        <ArrowLeft size={18} aria-hidden="true" />
+        Back to my prescriptions
+      </Link>
 
-      <h1>Prescription #{prescription.id}</h1>
+            {/* Title, and a shortcut to start a new prescription */}
+      <PageTitle icon={FileText} title={`Prescription #${prescription.id}`}>
+        <Link className="button button-primary" to="/doctor/prescriptions/create">
+          <Plus size={18} aria-hidden="true" />
+          New prescription
+        </Link>
+      </PageTitle>
 
       {/* Green success message and red error message */}
-      {message && <p className="success-message" role="status">{message}</p>}
+      {message && (
+        <SuccessMessage onClose={() => setMessage('')}>{message}</SuccessMessage>
+      )}
       {actionError && <Alert>{actionError}</Alert>}
 
-      {/* Summary: patient, status, dates */}
-      <dl className="prescription-meta">
-        <dt>Patient reference</dt>
-        <dd>{prescription.patient_reference}</dd>
-
-        <dt>Status</dt>
-        <dd>
-          <span className={`status-badge status-${prescription.status}`}>
-            {statusLabels[prescription.status] ?? prescription.status}
-          </span>
-        </dd>
-
-        <dt>Created</dt>
-        <dd>{new Date(prescription.created_at).toLocaleString('en-GB')}</dd>
-
-        <dt>Last updated</dt>
-        <dd>{new Date(prescription.updated_at).toLocaleString('en-GB')}</dd>
+      {/* Summary card: patient, status, dates (2 x 2 grid) */}
+      <dl className="prescription-meta card">
+        <div className="meta-item">
+          <dt>Patient reference</dt>
+          <dd>
+            <User size={20} className="muted-icon" aria-hidden="true" />
+            {prescription.patient_reference}
+          </dd>
+        </div>
+        <div className="meta-item">
+          <dt>Status</dt>
+          <dd>
+            <StatusBadge status={prescription.status} />
+          </dd>
+        </div>
+        <div className="meta-item">
+          <dt>Created</dt>
+          <dd>
+            <Calendar size={20} className="muted-icon" aria-hidden="true" />
+            {formatDateTime(prescription.created_at)}
+          </dd>
+        </div>
+        <div className="meta-item">
+          <dt>Last updated</dt>
+          <dd>
+            <Calendar size={20} className="muted-icon" aria-hidden="true" />
+            {formatDateTime(prescription.updated_at)}
+          </dd>
+        </div>
       </dl>
 
-      {/* Medicines table */}
-      <h2>Medicines</h2>
+      {/* Medicines card */}
+      <div className="card">
+        <h2 className="card-title">
+          <Pill size={22} aria-hidden="true" />
+          Medicines
+        </h2>
 
-      <div className="prescription-table-wrapper">
-        <table className="prescription-table">
-          <thead>
-            <tr>
-              <th scope="col">Medicine</th>
-              <th scope="col">Dosage</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Instructions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {prescription.items.map((item) => (
-              <tr key={item.medicine_id}>
-                <td>{item.medicine_name}</td>
-                <td>{item.dosage}</td>
-                <td>
-                  {item.quantity} {item.unit}
-                </td>
-                <td>{item.instructions || '—'}</td>
+        <div className="prescription-table-wrapper">
+          <table className="prescription-table">
+            <thead>
+              <tr>
+                <th scope="col">Medicine</th>
+                <th scope="col">Dosage</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Instructions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {prescription.items.map((item) => (
+                <tr key={item.medicine_id}>
+                  <td>
+                    <span className="cell-with-icon">
+                      <Pill size={18} className="muted-icon" aria-hidden="true" />
+                      <strong>{item.medicine_name}</strong>
+                    </span>
+                  </td>
+                  <td>{item.dosage}</td>
+                  <td>
+                    {item.quantity} {item.unit}
+                  </td>
+                  <td>{item.instructions || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Action buttons (drafts only) */}
       {isDraft && (
-        <div className="prescription-actions">
-          <Link className="button" to={`/doctor/prescriptions/${prescription.id}/edit`}>
+        <div className="detail-actions">
+          <Link
+            className="button button-secondary"
+            to={`/doctor/prescriptions/${prescription.id}/edit`}
+          >
+            <Pencil size={18} aria-hidden="true" />
             Edit
           </Link>
-          <Button onClick={handleSubmitPrescription} disabled={busy}>
+          <Button className="button-primary" onClick={handleSubmitPrescription} disabled={busy}>
+            <Send size={18} aria-hidden="true" />
             Submit to pharmacy
           </Button>
-          <Button className="button-danger" onClick={() => setConfirmDelete(true)} disabled={busy}>
+          <Button
+            className="button-danger-outline"
+            onClick={() => setConfirmDelete(true)}
+            disabled={busy}
+          >
+            <Trash2 size={18} aria-hidden="true" />
             Delete
           </Button>
         </div>
       )}
 
-      {/* Delete confirmation popup. Opens when "Delete" is clicked. */}
-      <Modal isOpen={confirmDelete} title="Delete prescription">
+      {/* Delete confirmation popup. Opens when "Delete" is clicked.
+          While deleting (busy), it cannot be closed. */}
+      <Modal
+        isOpen={confirmDelete}
+        title="Delete prescription"
+        icon={
+          <span className="modal-icon">
+            <Trash2 size={30} aria-hidden="true" />
+          </span>
+        }
+        onClose={busy ? undefined : () => setConfirmDelete(false)}
+      >
         <p>Are you sure you want to delete this draft? This cannot be undone.</p>
-        <div className="prescription-actions">
-          <Button onClick={() => setConfirmDelete(false)} disabled={busy}>
+        <div className="modal-actions">
+          <Button
+            className="button-secondary"
+            onClick={() => setConfirmDelete(false)}
+            disabled={busy}
+          >
             Cancel
           </Button>
           <Button className="button-danger" onClick={handleDelete} disabled={busy}>

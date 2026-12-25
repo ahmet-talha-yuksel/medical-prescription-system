@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { FilePen, FilePlus2, House, Plus, Save, Send, Trash2, TriangleAlert } from 'lucide-react';
 import Alert from '../../components/common/Alert.jsx';
 import Button from '../../components/common/Button.jsx';
 import MedicineSearch from '../../components/doctor/MedicineSearch.jsx';
+import PageTitle from '../../components/doctor/PageTitle.jsx';
 import prescriptionService from '../../services/prescriptionService.js';
 import '../../styles/doctor.css';
 
@@ -230,24 +232,46 @@ export default function CreatePrescription() {
     );
   }
 
-  // The form
+    // The form
   return (
     <section className="doctor-page">
-      <h1>{isEditMode ? `Edit Prescription #${id}` : 'New Prescription'}</h1>
+      {/* Breadcrumb: Home / My Prescriptions / this page */}
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li>
+            <Link to="/doctor" aria-label="Doctor dashboard">
+              <House size={16} aria-hidden="true" />
+            </Link>
+          </li>
+          <li>
+            <Link to="/doctor/prescriptions">My Prescriptions</Link>
+          </li>
+          <li aria-current="page">{isEditMode ? `Edit #${id}` : 'New Prescription'}</li>
+        </ol>
+      </nav>
+
+      <PageTitle
+        icon={isEditMode ? FilePen : FilePlus2}
+        title={isEditMode ? `Edit Prescription #${id}` : 'New Prescription'}
+      />
 
       {/* Error message (validation or server error) */}
       {error && <Alert>{error}</Alert>}
 
-      <form className="prescription-form" onSubmit={handleSubmit}>
+      <form className="prescription-form card" onSubmit={handleSubmit}>
         {/* Patient reference field */}
-        <div className="prescription-field">
-          <label htmlFor="patient-reference">Patient reference</label>
+        <div className="prescription-field patient-field">
+          <label htmlFor="patient-reference">
+            Patient reference
+            <span className="required" aria-hidden="true">*</span>
+          </label>
           <input
             id="patient-reference"
             name="patientReference"
             type="text"
             value={patientReference}
             onChange={(event) => setPatientReference(event.target.value)}
+            placeholder="e.g. PT-2041"
             maxLength={100}
             required
             aria-describedby="patient-reference-help"
@@ -257,91 +281,132 @@ export default function CreatePrescription() {
           </small>
         </div>
 
-        {/* Medicine list: one box (fieldset) per medicine */}
-        <h2>Medicines</h2>
+        <hr className="form-divider" />
 
-        {items.length === 0 && <p>No medicines added yet.</p>}
+        {/* Medicine list: one card (fieldset) per medicine */}
+        <h2 className="section-title">Medicines</h2>
+
+        {items.length === 0 && <p className="empty-state">No medicines added yet.</p>}
 
         {items.map((item, index) => (
           <fieldset className="prescription-item" key={item.clientId}>
-            <legend>Medicine {index + 1}</legend>
+            <legend className="sr-only">Medicine {index + 1}</legend>
 
-            {/* Medicine search box (see components/doctor/MedicineSearch.jsx) */}
-            <MedicineSearch
-              id={`medicine-${item.clientId}`}
-              selectedMedicine={item.medicine}
-              onSelect={(medicine) => updateItem(item.clientId, 'medicine', medicine)}
-            />
+            {/* Top row: number, medicine search / selected medicine, remove button */}
+            <div className="item-header">
+              <span className="item-number" aria-hidden="true">{index + 1}</span>
 
-            {/* Dosage */}
-            <div className="prescription-field">
-              <label htmlFor={`dosage-${item.clientId}`}>Dosage</label>
-              <input
-                id={`dosage-${item.clientId}`}
-                type="text"
-                value={item.dosage}
-                onChange={(event) => updateItem(item.clientId, 'dosage', event.target.value)}
-                placeholder="e.g. 1 tablet twice a day"
-                maxLength={100}
-                required
+              {/* Medicine search box (see components/doctor/MedicineSearch.jsx) */}
+              <MedicineSearch
+                id={`medicine-${item.clientId}`}
+                selectedMedicine={item.medicine}
+                onSelect={(medicine) => updateItem(item.clientId, 'medicine', medicine)}
               />
+
+              <button
+                type="button"
+                className="button button-danger-outline button-small remove-button"
+                onClick={() => removeItem(item.clientId)}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                Remove medicine
+              </button>
             </div>
 
-            {/* Quantity */}
-            <div className="prescription-field">
-              <label htmlFor={`quantity-${item.clientId}`}>Quantity</label>
-              <input
-                id={`quantity-${item.clientId}`}
-                type="number"
-                min="1"
-                step="1"
-                value={item.quantity}
-                onChange={(event) => updateItem(item.clientId, 'quantity', event.target.value)}
-                required
-              />
+            {/* Fields: dosage and quantity side by side, instructions below */}
+            <div className="item-fields">
+              <div className="prescription-field">
+                <label htmlFor={`dosage-${item.clientId}`}>
+                  Dosage
+                  <span className="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id={`dosage-${item.clientId}`}
+                  type="text"
+                  value={item.dosage}
+                  onChange={(event) => updateItem(item.clientId, 'dosage', event.target.value)}
+                  placeholder="e.g. 1 tablet twice a day"
+                  maxLength={100}
+                  required
+                />
+              </div>
+
+              <div className="prescription-field">
+                <label htmlFor={`quantity-${item.clientId}`}>
+                  Quantity{item.medicine?.unit && ` (${item.medicine.unit})`}
+                  <span className="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  id={`quantity-${item.clientId}`}
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={item.quantity}
+                  onChange={(event) => updateItem(item.clientId, 'quantity', event.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="prescription-field full-width">
+                <label htmlFor={`instructions-${item.clientId}`}>Usage instructions</label>
+                <textarea
+                  id={`instructions-${item.clientId}`}
+                  rows={3}
+                  maxLength={1000}
+                  value={item.instructions}
+                  onChange={(event) => updateItem(item.clientId, 'instructions', event.target.value)}
+                />
+              </div>
 
               {/* Stock warning: shown when quantity is more than the stock.
                   It does not block saving; the pharmacist checks stock later. */}
               {item.medicine && Number(item.quantity) > item.medicine.stockQuantity && (
-                <small className="stock-warning" role="status">
-                  ⚠️ Only {item.medicine.stockQuantity} {item.medicine.unit} in stock.
+                <p className="stock-warning full-width" role="status">
+                  <TriangleAlert size={18} aria-hidden="true" />
+                  Only {item.medicine.stockQuantity} {item.medicine.unit} in stock.
                   The pharmacy may not be able to fill this right away.
-                </small>
+                </p>
               )}
             </div>
-
-            {/* Usage instructions (optional) */}
-            <div className="prescription-field">
-              <label htmlFor={`instructions-${item.clientId}`}>Usage instructions</label>
-              <textarea
-                id={`instructions-${item.clientId}`}
-                rows={3}
-                maxLength={1000}
-                value={item.instructions}
-                onChange={(event) => updateItem(item.clientId, 'instructions', event.target.value)}
-              />
-            </div>
-
-            <button type="button" onClick={() => removeItem(item.clientId)}>
-              Remove medicine
-            </button>
           </fieldset>
         ))}
 
-        <button type="button" onClick={addItem}>
+        <button
+          type="button"
+          className="button button-outline add-medicine-button"
+          onClick={addItem}
+        >
+          <Plus size={18} aria-hidden="true" />
           Add medicine
         </button>
 
         {/* Bottom buttons. Both are submit buttons; handleSubmit reads
             their value ("draft" / "submit") to know which one was clicked. */}
-        <div className="prescription-actions">
-          <Button type="submit" name="action" value="draft" disabled={saving}>
+        <div className="form-footer">
+          <Button
+            type="submit"
+            name="action"
+            value="draft"
+            className="button-secondary"
+            disabled={saving}
+          >
+            <Save size={18} aria-hidden="true" />
             {saving ? 'Saving...' : 'Save draft'}
           </Button>
-          <Button type="submit" name="action" value="submit" disabled={saving}>
+          <Button
+            type="submit"
+            name="action"
+            value="submit"
+            className="button-primary"
+            disabled={saving}
+          >
+            <Send size={18} aria-hidden="true" />
             Save and submit
           </Button>
-          <Link to={isEditMode ? `/doctor/prescriptions/${id}` : '/doctor/prescriptions'}>
+          <Link
+            className="button button-secondary"
+            to={isEditMode ? `/doctor/prescriptions/${id}` : '/doctor/prescriptions'}
+          >
             Cancel
           </Link>
         </div>
