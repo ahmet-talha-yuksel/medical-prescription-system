@@ -12,6 +12,7 @@ import PharmacistDashboard from '../pages/pharmacist/PharmacistDashboard.jsx';
 import MedicineInventory from '../pages/pharmacist/MedicineInventory.jsx';
 import PrescriptionFulfillment from '../pages/pharmacist/PrescriptionFulfillment.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
+import PrescriptionDetail from '../pages/doctor/PrescriptionDetail.jsx';
 
 export default function AppRouter() {
   return (
@@ -29,6 +30,8 @@ export default function AppRouter() {
             <Route path="/doctor/patients" element={<PatientList />} />
             <Route path="/doctor/prescriptions" element={<PrescriptionList />} />
             <Route path="/doctor/prescriptions/create" element={<CreatePrescription />} />
+            <Route path="/doctor/prescriptions/:id" element={<PrescriptionDetail />} />
+            <Route path="/doctor/prescriptions/:id/edit" element={<CreatePrescription />} />
             <Route path="/pharmacist" element={<PharmacistDashboard />} />
             <Route path="/pharmacist/inventory" element={<MedicineInventory />} />
             <Route path="/pharmacist/fulfillment" element={<PrescriptionFulfillment />} />

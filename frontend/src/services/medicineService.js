@@ -1,4 +1,9 @@
-// TODO: Add medicine requests through the shared API client.
-const medicineService = {};
+import api from './api.js';
+
+const medicineService = {
+  search(term) {
+    return api.get(`/medicines?search=${encodeURIComponent(term)}`);
+  },
+};
 
 export default medicineService;
