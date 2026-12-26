@@ -3,6 +3,15 @@ CHARACTER SET utf8mb4;
 
 USE medical_prescription_system;
 
+CREATE TABLE users (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role ENUM('admin', 'doctor', 'pharmacist') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE medicines (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL UNIQUE,
@@ -21,9 +30,11 @@ CREATE TABLE prescriptions (
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 
-    INDEX idx_prescriptions_doctor (doctor_id)
-    -- users tablosu (Kişi 3) eklenince buraya:
-    -- , CONSTRAINT fk_prescription_doctor FOREIGN KEY (doctor_id) REFERENCES users(id)
+    INDEX idx_prescriptions_doctor (doctor_id),
+
+    CONSTRAINT fk_prescription_doctor
+        FOREIGN KEY (doctor_id)
+        REFERENCES users(id)
 );
 
 CREATE TABLE prescription_items (
@@ -60,8 +71,12 @@ CREATE TABLE stock_movements (
         REFERENCES medicines(id)
         ON DELETE CASCADE,
 
-    CONSTRAINT fk_movement_prescription
-        FOREIGN KEY (prescription_id)
-        REFERENCES prescriptions(id)
+        CONSTRAINT fk_movement_prescription -- Reçeteyi oluşturan kullanıcının sistemde kayıtlı olmasını zorunlu kılar.
+            FOREIGN KEY (prescription_id)
+            REFERENCES prescriptions(id),
+
+        CONSTRAINT fk_movement_user -- Stok değişikliğini yapan kullanıcının sistemde kayıtlı olmasını zorunlu kılar.
+            FOREIGN KEY (user_id)
+            REFERENCES users(id)
       
 );
