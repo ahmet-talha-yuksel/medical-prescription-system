@@ -1,8 +1,8 @@
-import {httpError} from '../utils/httpError.ks';
+import {httpError} from '../utils/httpError.js';
 
 export function validateMedicineInput({ name, unit, stockQuantity }){
     if(typeof name !== 'string' || name.trim() === ''|| name.trim().length > 150){
-        throw httpError(400, 'Medicine name must be between 1 and 150 chacters.');
+        throw httpError(400, 'Medicine name must be between 1 and 150 characters.');
     }
     if(typeof unit !=='string' || unit.trim() === '' || unit.trim().length > 30){
         throw httpError(400, 'Unit must be between 1 and 30 characters.');
