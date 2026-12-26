@@ -2,7 +2,7 @@ import express from 'express';
 import pool from './db.js';
 import prescriptionRoutes from './routes/prescriptionRoutes.js';
 import medicineRoutes from './routes/medicineRoutes.js';
-
+import pharmacistRoutes from './routes/pharmacistRoutes.js';
 const app = express();
 const PORT = 3001;
 
@@ -17,6 +17,7 @@ if(process.env.DEV_FAKE_DOCTOR === 'true'){
 }
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/medicines', medicineRoutes);
+app.use('/api/pharmacists', pharmacistRoutes);
 app.get('/api/health', async (req, res) => {
     try {
         await pool.query('SELECT 1');
