@@ -1,220 +1,1059 @@
+
+
 .doctor-page {
-  max-width: 1000px;
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --primary-light: #f0fdfa;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --surface: #ffffff;
+  --danger: #dc2626;
+  --danger-light: #fef2f2;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+
+  max-width: 1400px;
+  color: var(--text);
+  font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
+
+/* ---------- Helpers ---------- */
+
+/* Hidden on screen, but read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.doctor-page .required {
+  margin-left: 2px;
+  color: var(--danger);
+}
+
+.muted-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* ---------- Page title ---------- */
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-title-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.page-title h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.page-title p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+}
+
+/* ---------- Breadcrumb and back link ---------- */
+
+.breadcrumb ol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.breadcrumb li {
+  display: flex;
+  align-items: center;
+}
+
+.breadcrumb li + li::before {
+  content: '/';
+  margin-right: 8px;
+}
+
+.breadcrumb a {
+  display: flex;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--primary);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 16px;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Buttons ---------- */
+
+.doctor-page .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.doctor-page .button-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.doctor-page .button-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.doctor-page .button-secondary {
+  border-color: var(--border-strong);
+  background: #fff;
+  color: var(--text);
+}
+
+.doctor-page .button-secondary:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.doctor-page .button-outline {
+  border-color: var(--primary);
+  background: #fff;
+  color: var(--primary);
+}
+
+.doctor-page .button-outline:hover:not(:disabled) {
+  background: var(--primary-light);
+}
+
+.doctor-page .button-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.doctor-page .button-danger-outline {
+  border-color: #fecaca;
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.doctor-page .button-danger-outline:hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+.doctor-page .button-small {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+/* ---------- Messages ---------- */
+
+.success-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid #bbf7d0;
+  border-radius: var(--radius);
+  background: #f0fdf4;
+  color: #14532d;
+}
+
+.success-message > svg {
+  flex-shrink: 0;
+  color: #16a34a;
+}
+
+.success-message > span {
+  flex: 1;
+}
+
+.doctor-page .alert {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  background: var(--danger-light);
+  color: #991b1b;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  margin: 0 0 24px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---------- List page: search and filter chips ---------- */
+
+.list-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.search-input {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.search-input svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.search-input input {
+  width: 100%;
+  padding: 10px 14px 10px 42px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  font: inherit;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: var(--primary);
+}
+
+.filter-chip[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+/* ---------- Tables ---------- */
 
 .prescription-table-wrapper {
   overflow-x: auto;
-  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.card .prescription-table-wrapper {
+  box-shadow: none;
 }
 
 .prescription-table {
   width: 100%;
   border-collapse: collapse;
-  background: #fff;
 }
 
 .prescription-table th,
 .prescription-table td {
-  padding: 14px 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
-  border-bottom: 1px solid #e2e8f0;
+  vertical-align: middle;
 }
 
 .prescription-table th {
-  background: #f1f5f9;
+  background: #f8fafc;
   color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prescription-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .prescription-table tbody tr:hover {
   background: #f8fafc;
 }
 
+.cell-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rx-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.table-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.table-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Status badges ---------- */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-draft { background: #f1f5f9; color: #475569; }
+.status-pending { background: #fef3c7; color: #92400e; }
+.status-approved { background: #dcfce7; color: #166534; }
+.status-filled { background: #dbeafe; color: #1e40af; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+/* ---------- Form ---------- */
+
 .prescription-form {
   display: grid;
   gap: 24px;
-  padding: 24px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
 }
 
 .prescription-field {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
-.prescription-field label {
+.prescription-field label,
+.field-label {
+  font-size: 14px;
   font-weight: 600;
 }
 
-.prescription-field input {
+.prescription-field input,
+.prescription-field textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 10px 12px;
-  border: 1px solid #94a3b8;
-  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
   font: inherit;
 }
 
-.prescription-field input:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.prescription-field textarea {
+  resize: vertical;
+}
+
+.prescription-field input:focus-visible,
+.prescription-field textarea:focus-visible,
+.search-input input:focus-visible,
+.medicine-search-box input:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
 }
 
 .prescription-field small {
-  color: #475569;
+  color: var(--text-muted);
+  font-size: 13px;
 }
 
+.patient-field {
+  max-width: 560px;
+}
+
+.form-divider {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 22px;
+}
+
+/* One medicine card in the form */
 .prescription-item {
   display: grid;
   gap: 16px;
   min-width: 0;
   margin: 0;
   padding: 20px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
 }
 
-.prescription-item legend {
-  padding: 0 8px;
-  font-weight: 600;
-}
-
-.prescription-field textarea {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid #94a3b8;
-  border-radius: 6px;
-  font: inherit;
-  resize: vertical;
-}
-
-.prescription-field textarea:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.prescription-form button {
-  justify-self: start;
-  padding: 10px 16px;
-  cursor: pointer;
-}
-
-.page-header {
+.item-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 16px;
 }
 
-.prescription-actions {
+.item-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.item-header .medicine-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.remove-button {
+  margin-left: auto;
+}
+
+/* Dosage (wide) + quantity (narrow); full-width rows below */
+.item-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+.item-fields .full-width {
+  grid-column: 1 / -1;
+}
+
+.stock-warning {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.success-message {
-  padding: 12px 16px;
-  border-radius: 6px;
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid #a7f3d0;
-}
-
-.field-label {
-  font-weight: 600;
-}
-
-.medicine-selected {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
-  border: 1px solid #94a3b8;
-  border-radius: 6px;
-  background: #f8fafc;
-}
-
-.medicine-results {
-  list-style: none;
+  gap: 10px;
   margin: 0;
-  padding: 0;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  max-height: 220px;
+  padding: 10px 14px;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-sm);
+  background: #fffbeb;
+  color: #92400e;
+  font-weight: 500;
+}
+
+.stock-warning svg {
+  flex-shrink: 0;
+}
+
+.add-medicine-button {
+  justify-self: start;
+}
+
+.form-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Medicine search ---------- */
+
+.medicine-search {
+  position: relative;
+}
+
+.medicine-search-box {
+  position: relative;
+  max-width: 600px;
+}
+
+.medicine-search-box > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.medicine-search-box input {
+  width: 100%;
+  padding: 8px 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+
+.medicine-search-box .icon-button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+}
+
+.search-status {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Dropdown under the search box */
+.medicine-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  width: 100%;
+  max-width: 600px;
+  max-height: 260px;
   overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
 }
 
 .medicine-results button {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   width: 100%;
   padding: 10px 12px;
   border: 0;
-  border-bottom: 1px solid #e2e8f0;
-  background: #fff;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  font: inherit;
 }
 
 .medicine-results button:hover,
 .medicine-results button:focus-visible {
-  background: #eff6ff;
+  background: var(--primary-light);
+}
+
+.medicine-name {
+  flex: 1;
+  font-weight: 500;
 }
 
 .medicine-stock {
-  color: #64748b;
-  font-size: 0.9em;
+  color: var(--text-muted);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
+/* Selected medicine: green chip + "Change" button */
+.medicine-selected {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.medicine-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+/* ---------- Detail page ---------- */
+
+/* Summary card: 2 x 2 grid with lines between the cells */
 .prescription-meta {
   display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 24px;
-  padding: 20px;
-  background: #fff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
+  grid-template-columns: 1fr 1fr;
 }
 
-.prescription-meta dt {
-  font-weight: 600;
-  color: #475569;
+.meta-item {
+  padding: 16px 0;
 }
 
-.prescription-meta dd {
+.meta-item:nth-child(odd) {
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+}
+
+.meta-item:nth-child(even) {
+  padding-left: 24px;
+}
+
+.meta-item:nth-child(-n + 2) {
+  padding-top: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.meta-item:nth-last-child(-n + 2) {
+  padding-bottom: 0;
+}
+
+.meta-item dt {
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.meta-item dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin: 0;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.85em;
+  font-size: 17px;
   font-weight: 600;
-  background: #e2e8f0;
-  color: #334155;
 }
 
-.status-draft { background: #f1f5f9; color: #475569; }
-.status-pending { background: #fef3c7; color: #92400e; }
-.status-approved { background: #dbeafe; color: #1e40af; }
-.status-filled { background: #dcfce7; color: #166534; }
-.status-cancelled { background: #fee2e2; color: #991b1b; }
-
-.button-danger {
-  background: #dc2626;
-  color: #fff;
+.detail-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
-.prescription-field .stock-warning {
-  padding: 8px 12px;
+/* ---------- Delete confirmation popup ---------- */
+
+.doctor-page .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.doctor-page .modal {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.doctor-page .modal h2 {
+  margin: 12px 0 8px;
+  font-size: 22px;
+}
+
+.doctor-page .modal p {
+  margin: 0 0 24px;
+  color: var(--text-muted);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.modal-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #fee2e2;
+  color: var(--danger);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modal-actions .button {
+  min-width: 130px;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 720px) {
+  .item-header {
+    flex-wrap: wrap;
+  }
+
+  .item-fields,
+  .prescription-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .meta-item:nth-child(n) {
+    padding: 12px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .meta-item:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* Clickable "Date Created" header */
+.sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sort-button:hover {
+  color: var(--primary);
+}
+
+/* Loading placeholder rows */
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.2fr 0.8fr 0.6fr;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.skeleton-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton {
+  display: block;
+  height: 14px;
   border-radius: 6px;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
-  color: #92400e;
+  background: linear-gradient(90deg, #eef2f6 25%, #e2e8f0 37%, #eef2f6 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+}
+
+.skeleton-short {
+  width: 60%;
+}
+
+.skeleton-pill {
+  width: 90px;
+  height: 26px;
+  border-radius: 999px;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 100% 50%; }
+  to { background-position: 0 50%; }
+}
+
+/* No animation for users who turned off motion in their system settings */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Empty list / no search results */
+.empty-panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.empty-panel-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.empty-panel h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.empty-panel p {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+}
+
+/* Small screens: each table row becomes a card */
+@media (max-width: 720px) {
+  .responsive-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .responsive-table,
+  .responsive-table tbody,
+  .responsive-table tr,
+  .responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .responsive-table tr {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .responsive-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .responsive-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 0;
+  }
+
+  /* Column name on the left side of each line */
+  .responsive-table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .skeleton-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+/* Page content fades in when a page opens
+   (only opacity: a transform here would break the popup's fixed position) */
+.doctor-page {
+  animation: fade-in 0.25s ease-out;
+}
+
+/* Smooth color / shadow changes on hover and focus */
+.doctor-page .button,
+.filter-chip,
+.icon-button,
+.table-link,
+.back-link,
+.sort-button,
+.prescription-field input,
+.prescription-field textarea,
+.search-input input,
+.medicine-search-box input,
+.medicine-results button,
+.prescription-table tbody tr {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+/* Buttons lift a little on hover and press down on click */
+.doctor-page .button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.doctor-page .button:active:not(:disabled),
+.filter-chip:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* Medicine card: slides in when added, highlighted while you type in it */
+.prescription-item {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  animation: slide-down 0.2s ease-out;
+}
+
+.prescription-item:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.08);
+}
+
+/* Messages and the stock warning slide in */
+.success-message,
+.doctor-page .alert,
+.stock-warning {
+  animation: slide-down 0.25s ease-out;
+}
+
+/* Search results dropdown */
+.medicine-results {
+  transform-origin: top;
+  animation: pop-in 0.15s ease-out;
+}
+
+/* Popup: dark background fades in, window grows in */
+.doctor-page .modal-overlay {
+  animation: fade-in 0.2s ease-out;
+}
+
+.doctor-page .modal {
+  animation: pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Status badge changes color smoothly (for example after "Submit") */
+.status-badge {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Users who turned off animations in their system settings get none */
+@media (prefers-reduced-motion: reduce) {
+  .doctor-page,
+  .doctor-page *,
+  .doctor-page *::before,
+  .doctor-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
