@@ -1,5 +1,5 @@
-// Page heading: an icon, a title, an optional subtitle,
-// and optional buttons on the right (passed as children).
+// Sayfa başlığı: bir ikon, bir başlık, isteğe bağlı alt başlık
+// ve sağda isteğe bağlı butonlar (children olarak gelir).
 export default function PageTitle({ icon: Icon, title, subtitle, children }) {
   return (
     <div className="page-header">
