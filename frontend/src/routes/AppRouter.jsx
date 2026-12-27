@@ -1,3 +1,14 @@
+/*
+ * AppRouter.jsx
+ *
+ * Uygulamanın sayfa yönlendirmelerini merkezi olarak yönetir.
+ * Giriş ve kayıt sayfalarına herkese açık erişim sağlar.
+ * ProtectedRoute aracılığıyla oturum ve rol kontrolü uygular.
+ * Admin, doktor ve eczacı sayfalarına yalnızca ilgili
+ * kullanıcı rollerinin erişmesine izin verir.
+ * Korumalı sayfalarda ortak DashboardLayout yapısını kullanır.
+ * Tanımlanmamış adresleri giriş sayfasına yönlendirir.
+ */
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import DashboardLayout from '../components/layout/DashboardLayout.jsx';
 import Login from '../pages/auth/Login.jsx';
@@ -24,17 +35,23 @@ export default function AppRouter() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<DashboardLayout />}>
+            <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<UserManagement />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["doctor"]} />}>
             <Route path="/doctor" element={<DoctorDashboard />} />
             <Route path="/doctor/patients" element={<PatientList />} />
             <Route path="/doctor/prescriptions" element={<PrescriptionList />} />
             <Route path="/doctor/prescriptions/create" element={<CreatePrescription />} />
             <Route path="/doctor/prescriptions/:id" element={<PrescriptionDetail />} />
             <Route path="/doctor/prescriptions/:id/edit" element={<CreatePrescription />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["pharmacist"]} />}>  
             <Route path="/pharmacist" element={<PharmacistDashboard />} />
             <Route path="/pharmacist/inventory" element={<MedicineInventory />} />
             <Route path="/pharmacist/fulfillment" element={<PrescriptionFulfillment />} />
+          </Route>
           </Route>
         </Route>
 
