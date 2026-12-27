@@ -7,7 +7,7 @@
  */
 
 import { Router } from "express";
-import {getUsers, getUserById, updateUserRole, deleteUser, updateUserStatus} from "../services/adminService.js";
+import {getUsers, getUserById, updateUserRole, deleteUser, updateUserStatus, getSettings, updateSettings, getDashboardStats} from "../services/adminService.js";
 import { httpError, sendError } from "../utils/httpError.js";
 import { requireRole } from "../middleware/requireRole.js";
 
@@ -158,5 +158,53 @@ router.patch("/users/:id/status", async (req, res) => {
         return sendError(res, error);
     }
 });
+
+
+// GET /api/admin/settings
+// Sistem ayarlarını getirir.
+router.get("/settings", async (req, res) => {
+    try {
+
+        const settings = await getSettings();
+
+        return res.status(200).json(settings);
+
+    } catch (error) {
+        return sendError(res, error);
+    }
+});
+
+
+// PATCH /api/admin/settings
+// Düşük stok eşiğini günceller.
+router.patch("/settings", async (req, res) => {
+    try {
+
+        const { low_stock_threshold } = req.body ?? {};
+
+        const settings = await updateSettings(low_stock_threshold);
+
+        return res.status(200).json(settings);
+
+    } catch (error) {
+        return sendError(res, error);
+    }
+});
+
+
+// GET /api/admin/dashboard
+// Admin panelinin bütün sistem istatistiklerini getirir.
+router.get("/dashboard", async (req, res) => {
+    try {
+
+        const stats = await getDashboardStats();
+
+        return res.status(200).json(stats);
+
+    } catch (error) {
+        return sendError(res, error);
+    }
+});
+
 // Router'ı server.js içerisinde kullanabilmek için dışa aktarıyoruz.
 export default router;
