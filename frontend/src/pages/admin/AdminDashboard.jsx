@@ -1,37 +1,37 @@
 /*
  * AdminDashboard.jsx
  *
- * Yönetici panelinin ana sayfasını oluşturur.
- * Backend üzerinden sistemdeki kullanıcıları getirir.
- * Kullanıcı sayılarını rollerine göre hesaplar.
- * Kullanıcı yönetimi sayfasına erişim sağlar.
- * Veri yükleme durumunu ve oluşan hataları yönetir.
+ * Yöneticiye kullanıcı, ilaç ve reçete istatistiklerini gösterir.
+ * Sistem genelindeki düşük stok eşiğinin değiştirilmesini sağlar.
+ * Kullanıcı yönetimi sayfasına erişim sunar.
  */
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
-import userService from '../../services/userService.js';
+import adminService from '../../services/adminService.js';
 import '../../styles/admin.css';
 
 export default function AdminDashboard() {
 
-  // Sistemdeki kullanıcıları tutuyoruz.
-  const [users, setUsers] = useState([]);
-
-  // Yükleme durumunu ve hata mesajını tutuyoruz.
+  const [stats, setStats] = useState(null);
+  const [threshold, setThreshold] = useState('');
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
-  // Backend üzerinden kullanıcı listesini getiriyoruz.
-  async function loadUsers() {
+  // Backend üzerinden sistem istatistiklerini getirir.
+  async function loadDashboard() {
 
     setLoading(true);
     setError('');
 
     try {
 
-      const data = await userService.getUsers();
-      setUsers(data);
+      const data = await adminService.getDashboardStats();
+
+      setStats(data);
+      setThreshold(String(data.low_stock_threshold));
 
     } catch (error) {
 
@@ -43,25 +43,38 @@ export default function AdminDashboard() {
     }
   }
 
-  // Sayfa ilk açıldığında kullanıcıları getiriyoruz.
+  // Sayfa açıldığında istatistikleri yükler.
   useEffect(() => {
-    loadUsers();
+    loadDashboard();
   }, []);
 
-  // Kullanıcı sayılarını rollerine göre hesaplıyoruz.
-  const totalUsers = users.length;
+  // Düşük stok eşiğini günceller.
+  async function handleSaveSettings(event) {
 
-  const adminCount = users.filter(
-    (user) => user.role === 'admin'
-  ).length;
+    event.preventDefault();
 
-  const doctorCount = users.filter(
-    (user) => user.role === 'doctor'
-  ).length;
+    setError('');
+    setSuccess('');
+    setSaving(true);
 
-  const pharmacistCount = users.filter(
-    (user) => user.role === 'pharmacist'
-  ).length;
+    try {
+
+      await adminService.updateSettings(Number(threshold));
+
+      // Yeni eşik değerine göre istatistikleri yeniden yükler.
+      await loadDashboard();
+
+      setSuccess('Settings updated successfully.');
+
+    } catch (error) {
+
+      setError(error.message);
+
+    } finally {
+
+      setSaving(false);
+    }
+  }
 
   return (
     <section className="admin-page">
@@ -69,50 +82,160 @@ export default function AdminDashboard() {
       <h1>Admin Dashboard</h1>
       <p>System administration overview.</p>
 
-      {/* Kullanıcılar yüklenirken bilgi mesajı gösteriyoruz. */}
-      {loading && <p>Loading users...</p>}
-
-      {/* Veri alınamazsa hata mesajı gösteriyoruz. */}
       {error && (
         <div className="admin-error" role="alert">
-          <p>{error}</p>
-          <button onClick={loadUsers}>Retry</button>
+          {error}
         </div>
       )}
 
-      {/* Veriler başarıyla alındığında istatistikleri gösteriyoruz. */}
-      {!loading && !error && (
-
-        <div className="admin-stats">
-
-          <div className="admin-stat-card">
-            <h2>Total Users</h2>
-            <p>{totalUsers}</p>
-          </div>
-
-          <div className="admin-stat-card">
-            <h2>Administrators</h2>
-            <p>{adminCount}</p>
-          </div>
-
-          <div className="admin-stat-card">
-            <h2>Doctors</h2>
-            <p>{doctorCount}</p>
-          </div>
-
-          <div className="admin-stat-card">
-            <h2>Pharmacists</h2>
-            <p>{pharmacistCount}</p>
-          </div>
-
+      {success && (
+        <div className="admin-success" role="status">
+          {success}
         </div>
-
       )}
 
-      {/* Kullanıcı yönetimi sayfasına bağlantı veriyoruz. */}
-      <Link to="/admin/users" className="admin-action">
-        Manage Users
-      </Link>
+      <button
+        onClick={loadDashboard}
+        disabled={loading || saving}
+      >
+        Refresh Dashboard
+      </button>
+
+      {loading && <p>Loading dashboard...</p>}
+
+      {!loading && stats && (
+        <>
+
+          <h2>User Statistics</h2>
+
+          <div className="admin-stats">
+
+            <div className="admin-stat-card">
+              <h2>Total Users</h2>
+              <p>{stats.total_users}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Administrators</h2>
+              <p>{stats.admins}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Doctors</h2>
+              <p>{stats.doctors}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Pharmacists</h2>
+              <p>{stats.pharmacists}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Active Users</h2>
+              <p>{stats.active_users}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Inactive Users</h2>
+              <p>{stats.inactive_users}</p>
+            </div>
+
+          </div>
+
+          <h2>Medicine Statistics</h2>
+
+          <div className="admin-stats">
+
+            <div className="admin-stat-card">
+              <h2>Total Medicines</h2>
+              <p>{stats.total_medicines}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Low Stock Medicines</h2>
+              <p>{stats.low_stock_medicines}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Out of Stock</h2>
+              <p>{stats.out_of_stock_medicines}</p>
+            </div>
+
+          </div>
+
+          <h2>Prescription Statistics</h2>
+
+          <div className="admin-stats">
+
+            <div className="admin-stat-card">
+              <h2>Total Prescriptions</h2>
+              <p>{stats.total_prescriptions}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Draft</h2>
+              <p>{stats.draft_prescriptions}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Pending</h2>
+              <p>{stats.pending_prescriptions}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Approved</h2>
+              <p>{stats.approved_prescriptions}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Filled</h2>
+              <p>{stats.filled_prescriptions}</p>
+            </div>
+
+            <div className="admin-stat-card">
+              <h2>Cancelled</h2>
+              <p>{stats.cancelled_prescriptions}</p>
+            </div>
+
+          </div>
+
+          <h2>System Settings</h2>
+
+          <form
+            className="admin-settings-form"
+            onSubmit={handleSaveSettings}
+          >
+
+            <label htmlFor="low-stock-threshold">
+              Low Stock Threshold
+            </label>
+
+            <input
+              id="low-stock-threshold"
+              type="number"
+              min="0"
+              max="1000000"
+              step="1"
+              required
+              value={threshold}
+              onChange={(event) =>
+                setThreshold(event.target.value)
+              }
+              disabled={saving}
+            />
+
+            <button type="submit" disabled={saving}>
+              {saving ? 'Saving...' : 'Save Settings'}
+            </button>
+
+          </form>
+
+          <Link className="admin-action" to="/admin/users">
+            Manage Users
+          </Link>
+
+        </>
+      )}
 
     </section>
   );

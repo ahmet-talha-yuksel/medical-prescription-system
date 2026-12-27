@@ -81,3 +81,11 @@ CREATE TABLE stock_movements (
             REFERENCES users(id)
       
 );
+
+-- Sistem genelinde kullanılan ayarları saklar.
+CREATE TABLE settings (
+    setting_key VARCHAR(100) PRIMARY KEY,
+    setting_value INT UNSIGNED NOT NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+);
