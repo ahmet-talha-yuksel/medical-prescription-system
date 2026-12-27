@@ -1,23 +1,57 @@
-import { Router } from 'express';
-import { searchMedicines } from '../services/medicineService.js';
+import {Router} from 'express';
+import {requireRole} from '../middleware/requireRole.js';
+import{sendError} from '../utils/httpError.js';
 
-/*
- * GET /api/medicines?search=...
- * Used by the medicine search box in the prescription form.
- * Any signed-in user can search. (Medicine add/edit/delete is Person 2's part.)
- */
+import{
+  searchMedicines,
+  getMedicineById,
+  createMedicine,
+  updateMedicine,
+  deleteMedicine
+} from '../services/medicineService.js';
+
 const router = Router();
+const canEdit = requireRole('pharmacist','admin');
 
-router.get('/', async (req, res) => {
-  if (!req.user) {
-    return res.status(401).json({ message: 'Please sign in.' });
-  }
-  try {
+router.get('/',requireRole('pharmacist','admin','doctor'), async (req,res)=> {
+  try{
     const search = typeof req.query.search === 'string' ? req.query.search : '';
-    return res.status(200).json(await searchMedicines(search));
+    res.json(await searchMedicines(search));
   } catch (error) {
-    console.error('Error searching medicines:', error.code ?? error.name);
-    return res.status(500).json({ message: 'Could not load medicines.' });
+    sendError(res, error);
+  }
+});
+
+router.get('/:id',canEdit, async (req,res)=> {
+  try{
+    res.status(201).json(await getMedicineById(req.params.id));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.post('/',canEdit, async (req,res)=> {
+  try{
+    res.status(201).json(await createMedicine(req.user.id, req.body ?? {}));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.put('/:id', canEdit, async(req,res)=> {
+  try{
+    res.json(await updateMedicine(req.user.id, req.params.id, req.body ?? {}));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+router.delete('/:id', requireRole('admin')  , async(req,res)=> {
+  try{
+    await deleteMedicine(Number(req.params.id));
+    res.status(204).send();
+  } catch (error) {
+    sendError(res, error);
   }
 });
 
