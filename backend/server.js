@@ -4,6 +4,7 @@ import prescriptionRoutes from './routes/prescriptionRoutes.js';
 import medicineRoutes from './routes/medicineRoutes.js';
 // import pharmacistRoutes from './routes/pharmacistRoutes.js'; // dosyalar geldiğinde yorum satırı gidecek
 import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { authMiddleware } from './middleware/authMiddleware.js';
 
 const app = express();
@@ -18,6 +19,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/prescriptions', authMiddleware, prescriptionRoutes);
 app.use('/api/medicines', authMiddleware, medicineRoutes);
 // app.use('/api/pharmacists', authMiddleware, pharmacistRoutes); // dosyalar geldiğinde yorum satırı gidece
+
+// Önce kullanıcının kimliğini doğruluyoruz,
+// ardından admin router'ına yönlendiriyoruz.
+app.use('/api/admin', authMiddleware, adminRoutes);
 
 app.get('/api/health', async (req, res) => {
     try {
