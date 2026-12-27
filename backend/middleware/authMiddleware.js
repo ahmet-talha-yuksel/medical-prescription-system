@@ -48,7 +48,7 @@ export async function authMiddleware(req, res, next) {
     try {
         // Kullanıcının veritabanındaki güncel bilgilerini getirir.
         const [users] = await pool.query(
-            "SELECT id, role FROM users WHERE id = ?",
+            "SELECT id, role, is_active FROM users WHERE id = ?",
             [decoded.id]
         );
 
@@ -57,6 +57,10 @@ export async function authMiddleware(req, res, next) {
             return sendError(res, httpError(401, "User not found."));
         }
 
+        // Devre dışı bırakılmış hesapların mevcut token ile erişimini engeller.
+        if (!users[0].is_active) {
+            return sendError(res, httpError(403, "Your account is disabled."));
+        }
         // Kullanıcının bilgilerini HTTP isteğine ekler.
         req.user = users[0];
 

@@ -4,9 +4,9 @@
  * Yöneticiye sistemdeki kullanıcıları yönetme imkanı sağlar.
  * Kullanıcıları backend üzerinden getirir ve listeler.
  * Kullanıcı rollerinin değiştirilmesini sağlar.
+ * Kullanıcı hesaplarını etkinleştirir veya devre dışı bırakır.
  * Kullanıcıların onay alınarak silinmesini sağlar.
- * Yöneticinin kendi hesabını silmesini veya rolünü
- * değiştirmesini engeller.
+ * Yöneticinin kendi hesabını değiştirmesini veya silmesini engeller.
  * İşlem sonuçlarını ve hata mesajlarını kullanıcıya gösterir.
  */
 
@@ -93,6 +93,40 @@ export default function UserManagement() {
     }
   }
 
+  // Kullanıcı hesabını etkinleştirir veya devre dışı bırakır.
+  async function handleStatusChange(id, isActive) {
+
+    if (id === currentUser.id) {
+      return;
+    }
+
+    setError('');
+    setSuccess('');
+    setProcessingId(id);
+
+    try {
+
+      const updatedUser = await userService.updateUserStatus(id, isActive);
+
+      // Güncellenen kullanıcıyı listeye yerleştiriyoruz.
+      setUsers(previousUsers =>
+        previousUsers.map(user =>
+          user.id === id ? updatedUser : user
+        )
+      );
+
+      setSuccess('Account status updated successfully.');
+
+    } catch (error) {
+
+      setError(error.message);
+
+    } finally {
+
+      setProcessingId(null);
+    }
+  }
+
   // Kullanıcıyı sistemden siliyoruz.
   async function handleDelete(id, name) {
 
@@ -140,7 +174,7 @@ export default function UserManagement() {
     <section className="admin-page">
 
       <h1>User Management</h1>
-      <p>Manage system users and their roles.</p>
+      <p>Manage system users, roles and account status.</p>
 
       {/* İşlem sırasında oluşan hataları gösteriyoruz. */}
       {error && (
@@ -185,6 +219,7 @@ export default function UserManagement() {
                 <th>Full Name</th>
                 <th>Email</th>
                 <th>Role</th>
+                <th>Status</th>
                 <th>Created At</th>
                 <th>Actions</th>
               </tr>
@@ -228,11 +263,34 @@ export default function UserManagement() {
 
                   </td>
 
+                  {/* Kullanıcının hesap durumunu gösteriyoruz. */}
+                  <td>
+                    <span className={
+                      user.is_active ? 'status-active' : 'status-inactive'
+                    }>
+                      {user.is_active ? 'Active' : 'Inactive'}
+                    </span>
+                  </td>
+
                   <td>
                     {new Date(user.created_at).toLocaleDateString('en-GB')}
                   </td>
 
                   <td>
+
+                    {/* Hesabı etkinleştirme veya devre dışı bırakma butonu. */}
+                    <button
+                      className="admin-status-button"
+                      disabled={
+                        user.id === currentUser.id ||
+                        processingId !== null
+                      }
+                      onClick={() =>
+                        handleStatusChange(user.id, !user.is_active)
+                      }
+                    >
+                      {user.is_active ? 'Disable' : 'Enable'}
+                    </button>
 
                     {/* Kullanıcının silinmesini sağlayan buton. */}
                     <button

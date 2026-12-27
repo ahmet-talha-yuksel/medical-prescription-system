@@ -97,3 +97,19 @@
   color: #166534;
   border-radius: 4px;
 }
+
+/* Kullanıcı hesap durumları. */
+.status-active {
+  color: #166534;
+  font-weight: bold;
+}
+
+.status-inactive {
+  color: #b91c1c;
+  font-weight: bold;
+}
+
+.admin-page .admin-status-button {
+  margin-right: 0.5rem;
+  margin-bottom: 0.25rem;
+}
