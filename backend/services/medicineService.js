@@ -1,15 +1,14 @@
 import pool from '../db.js';
 import {httpError} from '../utils/httpError.js';
 import {validateMedicineInput} from '../validators/medicineValidator.js';
-// Finds medicines whose name contains the search text (max 20 results).
+// Finds medicines whose name contains the search text.
 // The "?" placeholder keeps the query safe from SQL injection.
 export async function searchMedicines(search = '') {
   const [rows] = await pool.execute(
     `SELECT id, name, unit, stock_quantity
      FROM medicines
      WHERE name LIKE ?
-     ORDER BY name
-     LIMIT 20`,
+     ORDER BY name`,
     [`%${search.trim()}%`]
   );
   return rows;
@@ -46,7 +45,7 @@ export async function createMedicine(userId, data){
   }catch(error){
     await connection.rollback();
     if(error.code === 'ER_DUP_ENTRY'){
-      throw httpError(400, 'Medicine with this name already exists.');
+      throw httpError(409, 'Medicine with this name already exists.');
     }
     throw error;
   }finally{
@@ -82,7 +81,7 @@ export async function updateMedicine(userId, id, data){
   }catch(error){
     await connection.rollback();
     if(error.code === 'ER_DUP_ENTRY'){
-      throw httpError(400, 'Medicine with this name already exists.');
+      throw httpError(409, 'Medicine with this name already exists.');
     }
     throw error;
   }finally{
@@ -98,7 +97,7 @@ export async function deleteMedicine(id){
     if(result.affectedRows === 0) throw httpError(404, 'Medicine not found.');
   }catch(error){
     if(error.code === 'ER_ROW_IS_REFERENCED_2'){
-      throw httpError(400, 'This medicine is used in a prescription and cannot be deleted.');
+      throw httpError(409, 'This medicine is used in a prescription and cannot be deleted.');
     }
     throw error;
   }    
