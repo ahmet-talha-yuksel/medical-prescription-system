@@ -1,3 +1,27 @@
+/*
+ * adminService.js
+ *
+ * Admin panelindeki kullanıcı yönetimine ilişkin veritabanı
+ * işlemlerini gerçekleştiren servis katmanıdır.
+ *
+ * Temel görevleri:
+ * - Sistemde kayıtlı bütün kullanıcıları listelemek.
+ * - ID bilgisine göre belirli bir kullanıcıyı getirmek.
+ * - Kullanıcıların rollerini güncellemek.
+ * - Kullanıcıları sistemden silmek.
+ *
+ * Güvenlik ve hata yönetimi:
+ * - SQL Injection riskine karşı parametreli sorgular kullanır.
+ * - Kullanıcıların şifre bilgilerini sorgu sonuçlarına dahil etmez.
+ * - Geçersiz rolleri ve bulunamayan kullanıcıları kontrol eder.
+ * - İlişkili kayıtları bulunan kullanıcıların silinmesi sırasında
+ *   oluşan foreign key hatalarını yönetir.
+ *
+ * Kimlik doğrulama ve admin yetki kontrolleri middleware
+ * ve route katmanlarında gerçekleştirilir.
+ * İşlem sonuçları ilgili route fonksiyonlarına döndürülür.
+ */
+
 import pool from "../db.js";
 import { httpError } from "../utils/httpError.js";
 
@@ -59,4 +83,33 @@ export async function updateUserRole(id, role) {
 
     // Kullanıcının güncellenmiş bilgilerini döndürüyoruz.
     return await getUserById(id);
+}
+
+// Verilen ID'ye sahip kullanıcıyı sistemden siler.
+export async function deleteUser(id) {
+
+    // Kullanıcının sistemde kayıtlı olduğunu kontrol ediyoruz.
+    await getUserById(id);
+
+    try {
+
+        // Kullanıcıyı veritabanından siliyoruz.
+        await pool.query(
+            "DELETE FROM users WHERE id = ?",
+            [id]
+        );
+
+        // Silme işleminin sonucunu döndürüyoruz.
+        return { message: "User deleted successfully." };
+
+    } catch (error) {
+
+        // Kullanıcının ilişkili kayıtları varsa silme işlemini engelliyoruz.
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
+            throw httpError(409, "User has related records and cannot be deleted.");
+        }
+
+        // Beklenmeyen hataları route katmanına iletiyoruz.
+        throw error;
+    }
 }

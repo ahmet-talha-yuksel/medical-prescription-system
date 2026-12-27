@@ -1,6 +1,11 @@
+/*
+ * DashboardLayout.jsx
+ * Ortak panel düzenini ve rol bazlı navigasyonu yönetir.
+ */
 import { Outlet } from 'react-router';
 import Header from '../common/Header.jsx';
 import Sidebar from '../common/Sidebar.jsx';
+import { useAuth } from '../../context/AuthContext.jsx';
 
 // All links are visible during setup. Role-based navigation is future work.
 const navigationItems = [
@@ -16,11 +21,17 @@ const navigationItems = [
 ];
 
 export default function DashboardLayout() {
+  const { user } = useAuth();
+
+  // Kullanıcının rolüne göre menüyü filtrele.
+  const filteredItems = navigationItems.filter(
+    (item) => item.path.split('/')[1] === user.role
+  );
   return (
     <>
       <Header />
       <div className="dashboard-layout">
-        <Sidebar items={navigationItems} />
+        <Sidebar items={filteredItems} />
         <main className="dashboard-content">
           <Outlet />
         </main>
