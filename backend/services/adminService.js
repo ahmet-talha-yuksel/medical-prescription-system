@@ -1,3 +1,27 @@
+/*
+ * adminService.js
+ *
+ * Admin panelindeki kullanıcı yönetimine ilişkin veritabanı
+ * işlemlerini gerçekleştiren servis katmanıdır.
+ *
+ * Temel görevleri:
+ * - Sistemde kayıtlı bütün kullanıcıları listelemek.
+ * - ID bilgisine göre belirli bir kullanıcıyı getirmek.
+ * - Kullanıcıların rollerini güncellemek.
+ * - Kullanıcıları sistemden silmek.
+ *
+ * Güvenlik ve hata yönetimi:
+ * - SQL Injection riskine karşı parametreli sorgular kullanır.
+ * - Kullanıcıların şifre bilgilerini sorgu sonuçlarına dahil etmez.
+ * - Geçersiz rolleri ve bulunamayan kullanıcıları kontrol eder.
+ * - İlişkili kayıtları bulunan kullanıcıların silinmesi sırasında
+ *   oluşan foreign key hatalarını yönetir.
+ *
+ * Kimlik doğrulama ve admin yetki kontrolleri middleware
+ * ve route katmanlarında gerçekleştirilir.
+ * İşlem sonuçları ilgili route fonksiyonlarına döndürülür.
+ */
+
 import pool from "../db.js";
 import { httpError } from "../utils/httpError.js";
 
