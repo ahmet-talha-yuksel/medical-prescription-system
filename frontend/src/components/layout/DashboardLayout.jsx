@@ -15,7 +15,6 @@ const navigationItems = [
   { path: '/doctor/patients', label: 'Patients' },
   { path: '/doctor/prescriptions', label: 'Prescriptions' },
   { path: '/doctor/prescriptions/create', label: 'Create prescription' },
-  { path: '/pharmacist', label: 'Pharmacist dashboard' },
   { path: '/pharmacist/inventory', label: 'Medicine inventory' },
   { path: '/pharmacist/fulfillment', label: 'Prescription fulfillment' },
 ];
@@ -25,7 +24,9 @@ export default function DashboardLayout() {
 
   // Kullanıcının rolüne göre menüyü filtrele.
   const filteredItems = navigationItems.filter(
-    (item) => item.path.split('/')[1] === user.role
+    (item) =>
+      item.path.split('/')[1] === user.role ||
+      (user.role === 'admin' && item.path === '/pharmacist/inventory')
   );
   return (
     <>

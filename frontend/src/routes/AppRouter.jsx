@@ -19,8 +19,9 @@ import DoctorDashboard from '../pages/doctor/DoctorDashboard.jsx';
 import PatientList from '../pages/doctor/PatientList.jsx';
 import PrescriptionList from '../pages/doctor/PrescriptionList.jsx';
 import CreatePrescription from '../pages/doctor/CreatePrescription.jsx';
-import PharmacistDashboard from '../pages/pharmacist/PharmacistDashboard.jsx';
 import MedicineInventory from '../pages/pharmacist/MedicineInventory.jsx';
+import MedicineForm from '../pages/pharmacist/MedicineForm.jsx';
+import PendingPrescriptions from '../pages/pharmacist/PendingPrescriptions.jsx';
 import PrescriptionFulfillment from '../pages/pharmacist/PrescriptionFulfillment.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import PrescriptionDetail from '../pages/doctor/PrescriptionDetail.jsx';
@@ -48,9 +49,14 @@ export default function AppRouter() {
             <Route path="/doctor/prescriptions/:id/edit" element={<CreatePrescription />} />
           </Route>
           <Route element={<ProtectedRoute allowedRoles={["pharmacist"]} />}>  
-            <Route path="/pharmacist" element={<PharmacistDashboard />} />
+            <Route path="/pharmacist" element={<Navigate to="/pharmacist/fulfillment" replace />} />
+            <Route path="/pharmacist/fulfillment" element={<PendingPrescriptions />} />
+            <Route path="/pharmacist/fulfillment/:id" element={<PrescriptionFulfillment />} />
+          </Route>
+          <Route element={<ProtectedRoute allowedRoles={["pharmacist", "admin"]} />}>
             <Route path="/pharmacist/inventory" element={<MedicineInventory />} />
-            <Route path="/pharmacist/fulfillment" element={<PrescriptionFulfillment />} />
+            <Route path="/pharmacist/inventory/new" element={<MedicineForm />} />
+            <Route path="/pharmacist/inventory/:id/edit" element={<MedicineForm />} />
           </Route>
           </Route>
         </Route>
