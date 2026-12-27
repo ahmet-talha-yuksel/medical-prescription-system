@@ -1,6 +1,6 @@
 /* Admin module styles. */
 .admin-page {
-  max-width: 1000px;
+  /* Width: see .dashboard-content > * in global.css */
 }
 
 /* Kullanıcı istatistikleri. */

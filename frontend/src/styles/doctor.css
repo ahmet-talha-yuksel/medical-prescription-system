@@ -5,17 +5,18 @@
   --primary-dark: #115e59;
   --primary-light: #f0fdfa;
   --text: #0f172a;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --text-muted: #475569; /* darker gray: readable on the photo background */
+  --border: #d8dee8;
+  --border-strong: #b8c4d4;
   --surface: #ffffff;
   --danger: #dc2626;
   --danger-light: #fef2f2;
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  /* Stronger shadow so white panels stand out from the photo background */
+  --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
 
-  max-width: 1400px;
+  /* Width: see .dashboard-content > * in global.css */
   color: var(--text);
   font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
@@ -143,7 +144,7 @@
 }
 
 .back-link:hover {
-  text-decoration: underline;
+  color: var(--primary-dark);
 }
 
 /* ---------- Buttons ---------- */
@@ -394,17 +395,29 @@
   font-weight: 700;
 }
 
+/* Small teal pill link: "View", "View all", "Inventory", "Edit"...
+   Fills with teal on hover. */
 .table-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #2563eb;
+  padding: 6px 12px;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 14px;
   font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .table-link:hover {
-  text-decoration: underline;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
 }
 
 /* ---------- Status badges ---------- */
@@ -1056,4 +1069,558 @@
     animation: none !important;
     transition: none !important;
   }
+}
+/* ---------- Dashboard (Screen 1) ---------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.stat-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-sm);
+}
+
+.stat-label {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.stat-value {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.stat-hint {
+  margin: 2px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+/* Icon colors, close to the status badge colors */
+.stat-primary .stat-icon { background: var(--primary-light); color: var(--primary); }
+.stat-draft .stat-icon { background: #f1f5f9; color: #475569; }
+.stat-pending .stat-icon { background: #fffbeb; color: #b45309; }
+.stat-filled .stat-icon { background: #eff6ff; color: #1d4ed8; }
+.stat-patients .stat-icon { background: #f5f3ff; color: #6d28d9; }
+
+/* Recent prescriptions (wide) + drafts (narrow) */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.dashboard-grid .card {
+  margin: 0;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-header .card-title {
+  margin: 0;
+}
+
+.draft-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draft-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.draft-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.draft-list a:hover {
+  background: var(--primary-light);
+}
+
+.draft-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.draft-list-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.draft-list-text small {
+  color: var(--text-muted);
+}
+
+/* ---------- Patient list (Screen 2) ---------- */
+
+.list-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Readability on the photo background ---------- */
+
+/* Panels: solid white with a clear outline */
+.card,
+.stat-card,
+.prescription-table-wrapper,
+.prescription-item {
+  border-color: rgba(15, 23, 42, 0.1);
+  background-color: #fff;
+}
+
+/* A table inside a card does not need a second shadow or outline */
+.card .prescription-table-wrapper {
+  border-color: var(--border);
+}
+
+/* Table header row: light gray band with darker text */
+.prescription-table th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+/* Page title: a white panel with a teal stripe on the left,
+   so it stands out from the photo like the other panels */
+.page-header {
+  position: relative;
+  padding: 20px 24px 20px 28px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 60%, var(--primary-light) 100%);
+  box-shadow: var(--shadow);
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--primary);
+}
+
+.page-title h1 {
+  color: #0b1220;
+  font-weight: 700;
+}
+
+.page-title p {
+  color: #334155;
+  font-weight: 500;
+}
+
+/* Filled teal icon box */
+.page-title-icon {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(15, 118, 110, 0.55);
+}
+
+/* "1 of 1 patients" sits on the photo: darker text with a light halo */
+.list-count {
+  color: #334155;
+  font-weight: 500;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+/* Numbers in the dashboard boxes */
+.stat-label {
+  color: #334155;
+}
+
+.stat-value {
+  color: #0b1220;
+}
+
+/* Search box and filter chips also sit on the photo */
+.search-input input,
+.filter-chip {
+  border-color: var(--border-strong);
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+/* Small screens: tighter title panel */
+@media (max-width: 720px) {
+  .page-header {
+    padding: 16px 16px 16px 20px;
+  }
+
+  .page-title-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .page-title h1 {
+    font-size: 22px;
+  }
+}
+
+/* ---------- Dashboards: clickable number boxes ---------- */
+
+.stat-approved .stat-icon { background: #f0fdf4; color: #15803d; }
+.stat-danger .stat-icon { background: var(--danger-light); color: var(--danger); }
+
+.stat-card-link {
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.stat-card-link:hover {
+  border-color: rgba(15, 118, 110, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -14px rgba(15, 23, 42, 0.28), 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.card-subtitle {
+  margin: -8px 0 14px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ---------- Doctor dashboard: prescription flow ---------- */
+
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-step {
+  position: relative;
+}
+
+.flow-step > a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.flow-step > a:hover {
+  border-color: var(--flow-color);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.3);
+}
+
+/* Arrow between two steps */
+.flow-arrow {
+  position: absolute;
+  top: 50%;
+  right: -24px;
+  color: var(--border-strong);
+  transform: translateY(-50%);
+}
+
+.flow-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.flow-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--flow-light);
+  color: var(--flow-color);
+}
+
+.flow-count {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.flow-label {
+  font-weight: 600;
+}
+
+.flow-hint {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.flow-bar {
+  height: 6px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+
+.flow-bar > span {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+  background: var(--flow-color);
+  transition: width 0.4s ease;
+}
+
+/* Step colors match the status badges */
+.flow-draft { --flow-color: #64748b; --flow-light: #f1f5f9; }
+.flow-pending { --flow-color: #b45309; --flow-light: #fffbeb; }
+.flow-approved { --flow-color: #15803d; --flow-light: #f0fdf4; }
+.flow-filled { --flow-color: #1d4ed8; --flow-light: #eff6ff; }
+
+.flow-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 16px 0 0;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+/* ---------- Low stock list (both dashboards) ---------- */
+
+.stock-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stock-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.stock-list li > a,
+.stock-list li > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 8px;
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.stock-list li > a:hover {
+  background: var(--primary-light);
+}
+
+.stock-list-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stock-list-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stock-list-text small,
+.stock-list-more {
+  color: var(--text-muted);
+}
+
+.stock-list-more {
+  margin: 10px 0 0;
+  font-size: 14px;
+  text-align: center;
+}
+
+.stock-all-good {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.stock-all-good svg {
+  flex-shrink: 0;
+  color: #16a34a;
+}
+
+/* ---------- Pharmacist dashboard: stock overview and shortcuts ---------- */
+
+.stock-bar {
+  display: flex;
+  gap: 3px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+
+.stock-bar > span {
+  min-width: 8px;
+}
+
+.stock-bar-ok { background: #16a34a; }
+.stock-bar-low { background: #f59e0b; }
+.stock-bar-out { background: var(--danger); }
+
+.stock-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+}
+
+.stock-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-legend strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.quick-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.quick-action {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.quick-action > svg {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.quick-action span {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-action small {
+  color: var(--text-muted);
+}
+
+.quick-action:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* Flow: 2 x 2 on narrower screens, arrows hidden */
+@media (max-width: 1280px) {
+  .flow-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .flow-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .flow-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Buttons / badge on the right side of the title panel */
+.page-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Row links ("View", "Open", "Review", "Fill"): the arrow slides right on hover */
+.table-link.row-link {
+  padding-right: 10px;
+}
+
+.row-link-icon {
+  transition: transform 0.15s ease;
+}
+
+.table-link.row-link:hover .row-link-icon {
+  transform: translateX(3px);
 }

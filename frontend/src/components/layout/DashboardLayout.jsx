@@ -15,6 +15,7 @@ const navigationItems = [
   { path: '/doctor/patients', label: 'Patients' },
   { path: '/doctor/prescriptions', label: 'Prescriptions' },
   { path: '/doctor/prescriptions/create', label: 'Create prescription' },
+  { path: '/pharmacist', label: 'Pharmacist dashboard' },
   { path: '/pharmacist/inventory', label: 'Medicine inventory' },
   { path: '/pharmacist/fulfillment', label: 'Prescription fulfillment' },
 ];

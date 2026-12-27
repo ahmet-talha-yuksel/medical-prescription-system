@@ -9,9 +9,8 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import Header from '../../components/common/Header.jsx';
+import AuthLayout from '../../components/layout/AuthLayout.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import '../../styles/auth.css';
 
 export default function Login() {
 
@@ -70,52 +69,46 @@ export default function Login() {
   }
 
   return (
-    <>
-      <Header />
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to continue to your dashboard."
+      footer={<>No account yet? <Link to="/register">Create one</Link></>}
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
 
-      <main className="auth-page">
+        {/* Giriş sırasında oluşan hatayı gösteriyoruz. */}
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
-        <h1>Login</h1>
+        <label htmlFor="email">Email</label>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          required
+        />
 
-          {/* Giriş sırasında oluşan hatayı gösteriyoruz. */}
-          {error && <p className="auth-error" role="alert">{error}</p>}
+        <label htmlFor="password">Password</label>
 
-          <label htmlFor="email">Email</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          required
+        />
 
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
+        {/* İstek devam ederken tekrar giriş yapılmasını engelliyoruz. */}
+        <button type="submit" disabled={loading}>
+          {loading ? 'Signing in...' : 'Login'}
+        </button>
 
-          <label htmlFor="password">Password</label>
-
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-          />
-
-          {/* İstek devam ederken tekrar giriş yapılmasını engelliyoruz. */}
-          <button type="submit" disabled={loading}>
-            {loading ? 'Signing in...' : 'Login'}
-          </button>
-
-        </form>
-
-        <Link to="/register">Go to registration</Link>
-
-      </main>
-    </>
+      </form>
+    </AuthLayout>
   );
 }

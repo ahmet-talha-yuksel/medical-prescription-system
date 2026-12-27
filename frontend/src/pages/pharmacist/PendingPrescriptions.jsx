@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { ClipboardList, Search } from 'lucide-react';
+import { ChevronRight, ClipboardList, Search } from 'lucide-react';
 import Alert from '../../components/common/Alert.jsx';
 import PageTitle from '../../components/doctor/PageTitle.jsx';
 import StatusBadge from '../../components/doctor/StatusBadge.jsx';
@@ -89,8 +89,9 @@ export default function PendingPrescriptions() {
                   <td>{formatDateTime(prescription.created_at)}</td>
                   <td><StatusBadge status={prescription.status} /></td>
                   <td>
-                    <Link className="table-link" to={`/pharmacist/fulfillment/${prescription.id}`}>
+                    <Link className="table-link row-link" to={`/pharmacist/fulfillment/${prescription.id}`}>
                       Open
+                      <ChevronRight size={16} className="row-link-icon" aria-hidden="true" />
                     </Link>
                   </td>
                 </tr>

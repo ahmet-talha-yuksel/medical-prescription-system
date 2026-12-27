@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
-import { FilePen, FilePlus2, House, Plus, Save, Send, Trash2, TriangleAlert } from 'lucide-react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { ArrowLeft, FilePen, FilePlus2, Plus, Save, Send, Trash2, TriangleAlert } from 'lucide-react';
 import Alert from '../../components/common/Alert.jsx';
 import Button from '../../components/common/Button.jsx';
 import MedicineSearch from '../../components/doctor/MedicineSearch.jsx';
@@ -85,7 +85,11 @@ export default function CreatePrescription() {
   const navigate = useNavigate();
 
   // --- Form data ---
-  const [patientReference, setPatientReference] = useState('');
+  // Coming from "My Patients" -> "New": the patient reference is filled in.
+  const location = useLocation();
+  const [patientReference, setPatientReference] = useState(
+    isEditMode ? '' : (location.state?.patientReference ?? '')
+  );
   const [items, setItems] = useState(() => [createEmptyItem()]);
 
   // --- Page state ---
@@ -235,25 +239,21 @@ export default function CreatePrescription() {
     // The form
   return (
     <section className="doctor-page">
-      {/* Breadcrumb: Home / My Prescriptions / this page */}
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <ol>
-          <li>
-            <Link to="/doctor" aria-label="Doctor dashboard">
-              <House size={16} aria-hidden="true" />
-            </Link>
-          </li>
-          <li>
-            <Link to="/doctor/prescriptions">My Prescriptions</Link>
-          </li>
-          <li aria-current="page">{isEditMode ? `Edit #${id}` : 'New Prescription'}</li>
-        </ol>
-      </nav>
-
       <PageTitle
         icon={isEditMode ? FilePen : FilePlus2}
         title={isEditMode ? `Edit Prescription #${id}` : 'New Prescription'}
-      />
+        subtitle={
+          isEditMode
+            ? 'Change the draft, then save it or send it to the pharmacy.'
+            : 'Add the patient and the medicines, then save a draft or send it to the pharmacy.'
+        }
+      >
+        {/* Way back to the list (replaces the old breadcrumb) */}
+        <Link className="button button-secondary" to="/doctor/prescriptions">
+          <ArrowLeft size={18} aria-hidden="true" />
+          My prescriptions
+        </Link>
+      </PageTitle>
 
       {/* Error message (validation or server error) */}
       {error && <Alert>{error}</Alert>}

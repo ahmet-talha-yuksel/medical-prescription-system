@@ -4,7 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   ClipboardList,
-  ExternalLink,
+  ChevronRight,
   Plus,
   Search,
   SearchX,
@@ -37,8 +37,12 @@ export default function PrescriptionList() {
   const [error, setError] = useState('');
 
   // Search box text and the selected filter chip
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  // "My Patients" -> "Prescriptions" opens this page already searching for the patient.
+  const [search, setSearch] = useState(location.state?.search ?? '');
+  // Dashboard boxes open this page with a status already selected.
+  const [statusFilter, setStatusFilter] = useState(
+    filterOptions.includes(location.state?.status) ? location.state.status : 'all'
+  );
 
   
   // Sort by date: 'desc' = newest first, 'asc' = oldest first
@@ -247,9 +251,9 @@ export default function PrescriptionList() {
                       </td>
                       {/* Opens the detail page (Screen 5) */}
                       <td data-label="Actions">
-                        <Link className="table-link" to={`/doctor/prescriptions/${prescription.id}`}>
+                        <Link className="table-link row-link" to={`/doctor/prescriptions/${prescription.id}`}>
                           View
-                          <ExternalLink size={16} aria-hidden="true" />
+                          <ChevronRight size={16} className="row-link-icon" aria-hidden="true" />
                         </Link>
                       </td>
                     </tr>
