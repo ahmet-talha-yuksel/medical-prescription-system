@@ -60,3 +60,32 @@ export async function updateUserRole(id, role) {
     // Kullanıcının güncellenmiş bilgilerini döndürüyoruz.
     return await getUserById(id);
 }
+
+// Verilen ID'ye sahip kullanıcıyı sistemden siler.
+export async function deleteUser(id) {
+
+    // Kullanıcının sistemde kayıtlı olduğunu kontrol ediyoruz.
+    await getUserById(id);
+
+    try {
+
+        // Kullanıcıyı veritabanından siliyoruz.
+        await pool.query(
+            "DELETE FROM users WHERE id = ?",
+            [id]
+        );
+
+        // Silme işleminin sonucunu döndürüyoruz.
+        return { message: "User deleted successfully." };
+
+    } catch (error) {
+
+        // Kullanıcının ilişkili kayıtları varsa silme işlemini engelliyoruz.
+        if (error.code === "ER_ROW_IS_REFERENCED_2") {
+            throw httpError(409, "User has related records and cannot be deleted.");
+        }
+
+        // Beklenmeyen hataları route katmanına iletiyoruz.
+        throw error;
+    }
+}
