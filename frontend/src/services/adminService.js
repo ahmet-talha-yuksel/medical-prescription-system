@@ -8,6 +8,10 @@
 import api from "./api.js";
 
 const adminService = {
+    // Sistemde gerçekleştirilen son işlemleri getirir.
+    getAuditLogs: () => {
+        return api.get("/admin/audit-logs");
+    },
 
     // Admin panelindeki sistem istatistiklerini getirir.
     getDashboardStats: () => {

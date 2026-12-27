@@ -3,6 +3,7 @@
  *
  * Yöneticiye kullanıcı, ilaç ve reçete istatistiklerini gösterir.
  * Sistem genelindeki düşük stok eşiğinin değiştirilmesini sağlar.
+ * Sistemde gerçekleştirilen son yönetim işlemlerini listeler.
  * Kullanıcı yönetimi sayfasına erişim sunar.
  */
 
@@ -14,13 +15,14 @@ import '../../styles/admin.css';
 export default function AdminDashboard() {
 
   const [stats, setStats] = useState(null);
+  const [logs, setLogs] = useState([]);
   const [threshold, setThreshold] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Backend üzerinden sistem istatistiklerini getirir.
+  // Backend üzerinden sistem istatistiklerini ve işlem kayıtlarını getirir.
   async function loadDashboard() {
 
     setLoading(true);
@@ -28,8 +30,12 @@ export default function AdminDashboard() {
 
     try {
 
-      const data = await adminService.getDashboardStats();
+      const [data, auditLogs] = await Promise.all([
+        adminService.getDashboardStats(),
+        adminService.getAuditLogs()
+      ]);
 
+      setLogs(auditLogs);
       setStats(data);
       setThreshold(String(data.low_stock_threshold));
 
@@ -75,6 +81,15 @@ export default function AdminDashboard() {
       setSaving(false);
     }
   }
+
+  // İşlem kodlarını kullanıcıya okunabilir şekilde gösterir.
+  const actionLabels = {
+    USER_ROLE_UPDATED: 'User Role Updated',
+    USER_DELETED: 'User Deleted',
+    USER_ENABLED: 'Account Enabled',
+    USER_DISABLED: 'Account Disabled',
+    SETTINGS_UPDATED: 'Settings Updated'
+  };
 
   return (
     <section className="admin-page">
@@ -229,6 +244,60 @@ export default function AdminDashboard() {
             </button>
 
           </form>
+
+          {/* Sistemde gerçekleştirilen son yönetim işlemleri. */}
+          <h2>Recent Activities</h2>
+
+          {logs.length === 0 ? (
+
+            <p>No activities recorded yet.</p>
+
+          ) : (
+
+            <div className="admin-table-wrapper">
+
+              <table className="admin-table">
+
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Performed By</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+
+                  {logs.map((log) => (
+
+                    <tr key={log.id}>
+
+                      <td>
+                        {new Date(log.created_at).toLocaleString('en-GB')}
+                      </td>
+
+                      <td>
+                        {log.user_name ?? 'Deleted User'}
+                      </td>
+
+                      <td>
+                        {actionLabels[log.action] ?? log.action}
+                      </td>
+
+                      <td>{log.details}</td>
+
+                    </tr>
+
+                  ))}
+
+                </tbody>
+
+              </table>
+
+            </div>
+
+          )}
 
           <Link className="admin-action" to="/admin/users">
             Manage Users
