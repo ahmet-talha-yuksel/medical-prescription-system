@@ -90,3 +90,28 @@ button { font: inherit; }
   .sidebar { border-right: 0; border-bottom: 1px solid #dbe2ea; }
   .dashboard-content { padding: 1rem; }
 }
+
+/* Header logosu ve kullanıcı bilgileri. */
+.brand { display: flex; align-items: center; gap: 10px; color: #0f766e; }
+.brand-text, .header-user-info { display: flex; flex-direction: column; }
+.brand-text strong { color: #1e293b; font-size: 18px; }
+.brand-text span, .header-user-info span { color: #64748b; font-size: 12px; }
+.header-links { align-items: center; }
+.header-user { display: flex; align-items: center; gap: 10px; color: #0f766e; }
+.header-user-info strong { color: #1e293b; font-size: 14px; }
+.header-user-info span { text-transform: capitalize; }
+
+/* Oturum kapatma butonu. */
+.header-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+  background: white;
+  color: #475569;
+  cursor: pointer;
+}
+
+.header-logout:hover { background: #fef2f2; color: #b91c1c; }
