@@ -10,6 +10,7 @@ import { Router } from "express";
 import {getUsers, getUserById, updateUserRole, deleteUser, updateUserStatus, getSettings, updateSettings, getDashboardStats} from "../services/adminService.js";
 import { httpError, sendError } from "../utils/httpError.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { createAuditLog, getAuditLogs } from "../services/auditService.js";
 
 // Yeni bir router nesnesi oluşturuyoruz.
 const router = Router();
@@ -91,6 +92,12 @@ router.patch("/users/:id/role", async (req, res) => {
         // Service katmanını kullanarak kullanıcının rolünü değiştiriyoruz.
         const user = await updateUserRole(id, role);
 
+        await createAuditLog(
+            req.user.id,
+            "USER_ROLE_UPDATED",
+            `User #${id} role changed to ${role}.`
+        );
+
         // Güncellenmiş kullanıcı bilgilerini gönderiyoruz.
         return res.status(200).json(user);
 
@@ -124,6 +131,11 @@ router.delete("/users/:id", async (req, res) => {
         // Service katmanını kullanarak kullanıcıyı siliyoruz.
         const result = await deleteUser(id);
 
+        await createAuditLog(
+            req.user.id,
+            "USER_DELETED",
+            `User #${id} was deleted.`
+        );
         // Silme işleminin sonucunu kullanıcıya gönderiyoruz.
         return res.status(200).json(result);
 
@@ -151,6 +163,12 @@ router.patch("/users/:id/status", async (req, res) => {
         const { is_active } = req.body ?? {};
 
         const user = await updateUserStatus(id, is_active);
+
+        await createAuditLog(
+            req.user.id,
+            is_active ? "USER_ENABLED" : "USER_DISABLED",
+            `User #${id} account was ${is_active ? "enabled" : "disabled"}.`
+        );
 
         return res.status(200).json(user);
 
@@ -183,6 +201,12 @@ router.patch("/settings", async (req, res) => {
         const { low_stock_threshold } = req.body ?? {};
 
         const settings = await updateSettings(low_stock_threshold);
+        
+        await createAuditLog(
+            req.user.id,
+            "SETTINGS_UPDATED",
+            `Low stock threshold changed to ${low_stock_threshold}.`
+        );
 
         return res.status(200).json(settings);
 
@@ -205,6 +229,24 @@ router.get("/dashboard", async (req, res) => {
         return sendError(res, error);
     }
 });
+
+
+// GET /api/admin/audit-logs
+// Sistemdeki son yönetim işlemlerini getirir.
+router.get("/audit-logs", async (req, res) => {
+
+    try {
+
+        const logs = await getAuditLogs();
+
+        return res.status(200).json(logs);
+
+    } catch (error) {
+
+        return sendError(res, error);
+    }
+});
+
 
 // Router'ı server.js içerisinde kullanabilmek için dışa aktarıyoruz.
 export default router;
