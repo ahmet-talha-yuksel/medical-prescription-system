@@ -7,3 +7,44 @@
   border: 1px solid #dbe2ea;
   border-radius: 4px;
 }
+/* Giriş ve kayıt formları. */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.auth-form label {
+  font-weight: bold;
+}
+
+.auth-form input,
+.auth-form select {
+  padding: 0.6rem;
+  border: 1px solid #dbe2ea;
+  border-radius: 4px;
+  font: inherit;
+  width: 100%;
+}
+
+.auth-form button {
+  padding: 0.6rem 1rem;
+  background: #1d4ed8;
+  color: white;
+  border: 1px solid #1d4ed8;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.auth-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 0.75rem;
+  border-radius: 4px;
+}
