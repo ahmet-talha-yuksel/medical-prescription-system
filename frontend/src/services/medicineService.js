@@ -1,6 +1,10 @@
 import api from './api.js';
 
 const medicineService = {
+  // Sistem genelindeki stok ayarlarını getirir.
+  getSettings() {
+    return api.get('/medicines/settings');
+  },
   search(term) {
     return api.get(`/medicines?search=${encodeURIComponent(term)}`);
   },

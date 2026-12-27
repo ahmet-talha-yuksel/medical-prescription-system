@@ -1,6 +1,7 @@
 import {Router} from 'express';
 import {requireRole} from '../middleware/requireRole.js';
 import{sendError} from '../utils/httpError.js';
+import { getSettings } from '../services/adminService.js';
 
 import{
   searchMedicines,
@@ -17,6 +18,15 @@ router.get('/',requireRole('pharmacist','admin','doctor'), async (req,res)=> {
   try{
     const search = typeof req.query.search === 'string' ? req.query.search : '';
     res.json(await searchMedicines(search));
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
+// Sistem genelindeki düşük stok eşiğini getirir.
+router.get('/settings', canEdit, async (req, res) => {
+  try {
+    res.json(await getSettings());
   } catch (error) {
     sendError(res, error);
   }

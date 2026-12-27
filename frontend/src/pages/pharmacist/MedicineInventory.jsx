@@ -11,7 +11,7 @@ import StockBadge from '../../components/pharmacist/StockBadge.jsx';
 import { AuthContext } from '../../context/AuthContext.jsx';
 import useMedicines from '../../hooks/useMedicines.js';
 import medicineService from '../../services/medicineService.js';
-import { LOW_STOCK_THRESHOLD } from '../../utils/stock.js';
+import useStockSettings from '../../hooks/useStockSettings.js';
 import '../../styles/doctor.css';
 
 // Screen 8: medicine and stock list (/pharmacist/inventory).
@@ -25,13 +25,20 @@ export default function MedicineInventory() {
   const [search, setSearch] = useState('');
   // The pharmacist dashboard can open this page with "only low stock" turned on.
   const [onlyLow, setOnlyLow] = useState(location.state?.onlyLow ?? false);
-  const { medicines, setMedicines, loading, error } = useMedicines(search);
+  const stock = useMedicines(search);
+
+  // Admin tarafından belirlenen düşük stok eşiğini getirir.
+  const settings = useStockSettings();
+  const { medicines, setMedicines } = stock;
+  const loading = stock.loading || settings.loading;
+  const error = stock.error || settings.error;
+  const threshold = settings.threshold;
 
   const [toDelete, setToDelete] = useState(null);
   const [deleteError, setDeleteError] = useState('');
 
   const visibleMedicines = onlyLow
-    ? medicines.filter((medicine) => medicine.stock_quantity <= LOW_STOCK_THRESHOLD)
+    ? medicines.filter((medicine) => medicine.stock_quantity <= threshold)
     : medicines;
 
   async function handleDelete() {
@@ -105,7 +112,7 @@ export default function MedicineInventory() {
                   <td>{medicine.name}</td>
                   <td>{medicine.stock_quantity} {medicine.unit}</td>
                   <td>
-                    <StockBadge quantity={medicine.stock_quantity} threshold={LOW_STOCK_THRESHOLD} />
+                    <StockBadge quantity={medicine.stock_quantity} threshold={threshold} />
                   </td>
                   <td>
                     <span className="cell-with-icon">

@@ -23,7 +23,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import useMedicines from '../../hooks/useMedicines.js';
 import pharmacistService from '../../services/pharmacistService.js';
 import { formatDateTime } from '../../utils/formatDate.js';
-import { LOW_STOCK_THRESHOLD, stockLevel } from '../../utils/stock.js';
+import { stockLevel } from '../../utils/stock.js';
+import useStockSettings from '../../hooks/useStockSettings.js';
 import '../../styles/doctor.css';
 
 /*
@@ -31,6 +32,7 @@ import '../../styles/doctor.css';
  * The work queue (prescriptions waiting for approval or filling, oldest first)
  * and the state of the stock.
  * Data: GET /api/pharmacists/prescriptions and GET /api/medicines.
+ * Stock settings: GET /api/medicines/settings.
  */
 
 // How many prescriptions the "Next in queue" table shows
@@ -45,6 +47,14 @@ export default function PharmacistDashboard() {
 
   // All medicines (has its own loading / error)
   const stock = useMedicines('');
+
+  // Admin tarafından belirlenen düşük stok eşiğini getirir.
+  const settings = useStockSettings();
+  const threshold = settings.threshold;
+
+  // Stok ve sistem ayarlarının yükleme durumlarını birleştirir.
+  const stockLoading = stock.loading || settings.loading;
+  const stockError = stock.error || settings.error;
 
   // Load the waiting prescriptions when the page opens.
   useEffect(() => {
@@ -83,10 +93,10 @@ export default function PharmacistDashboard() {
   // Stock numbers
   const levels = { ok: 0, low: 0, out: 0 };
   for (const medicine of stock.medicines) {
-    levels[stockLevel(medicine.stock_quantity)] += 1;
+    levels[stockLevel(medicine.stock_quantity, threshold)] += 1;
   }
   const medicineCount = stock.medicines.length;
-  const stockValue = (value) => (stock.loading || stock.error ? '–' : value);
+  const stockValue = (value) => (stockLoading || stockError ? '–' : value);
 
   return (
     <section className="doctor-page">
@@ -131,7 +141,7 @@ export default function PharmacistDashboard() {
           icon={TriangleAlert}
           label="Low stock"
           value={stockValue(levels.low)}
-          hint={`${LOW_STOCK_THRESHOLD} units or fewer`}
+          hint={threshold === null ? 'Threshold unavailable' : `${threshold} units or fewer`}
           tone="pending"
           to="/pharmacist/inventory"
           state={{ onlyLow: true }}
@@ -241,8 +251,9 @@ export default function PharmacistDashboard() {
           <p className="card-subtitle">Click a medicine to update its stock.</p>
           <LowStockList
             medicines={stock.medicines}
-            loading={stock.loading}
-            error={stock.error}
+            loading={stockLoading}
+            error={stockError}
+            threshold={threshold}
             editable
           />
         </div>
@@ -256,15 +267,17 @@ export default function PharmacistDashboard() {
             </h2>
           </div>
 
-          {stock.loading && <p className="empty-state">Loading stock...</p>}
-          {!stock.loading && stock.error && (
-            <p className="alert" role="alert">{stock.error}</p>
+          {stockLoading && <p className="empty-state">Loading stock...</p>}
+
+          {!stockLoading && stockError && (
+            <p className="alert" role="alert">{stockError}</p>
           )}
-          {!stock.loading && !stock.error && medicineCount === 0 && (
+
+          {!stockLoading && !stockError && medicineCount === 0 && (
             <p className="empty-state">No medicines in the inventory yet.</p>
           )}
 
-          {!stock.loading && !stock.error && medicineCount > 0 && (
+          {!stockLoading && !stockError && medicineCount > 0 && (
             <>
               <div
                 className="stock-bar"
