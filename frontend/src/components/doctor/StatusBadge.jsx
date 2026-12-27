@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, Clock, FileText, PackageCheck } from 'lucide-react';
 import { statusLabels } from '../../utils/prescriptionStatus.js';
 
-// One icon for each prescription status.
+// Her reçete durumu için bir ikon.
 const statusIcons = {
   draft: FileText,
   pending: Clock,
@@ -10,7 +10,7 @@ const statusIcons = {
   cancelled: CircleX,
 };
 
-// Colored pill that shows a prescription status (colors are in doctor.css).
+// Reçete durumunu gösteren renkli etiket (renkler doctor.css'te).
 export default function StatusBadge({ status }) {
   const Icon = statusIcons[status] ?? FileText;
 

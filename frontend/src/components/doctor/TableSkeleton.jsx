@@ -1,5 +1,5 @@
-// Gray "placeholder rows" shown while a table is loading.
-// rows: how many placeholder rows to show
+// Tablo yüklenirken gösterilen gri "yer tutucu satırlar".
+// rows: kaç tane yer tutucu satır gösterileceği
 export default function TableSkeleton({ rows = 4 }) {
   return (
     <div className="prescription-table-wrapper" aria-busy="true">

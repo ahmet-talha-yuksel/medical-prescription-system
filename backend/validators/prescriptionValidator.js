@@ -1,16 +1,16 @@
-// Throws a 400 error with a message the user can read.
+// Kullanıcının okuyabileceği bir mesajla 400 hatası fırlatır.
 function invalidInput(message) {
   const error = new Error(message);
   error.status = 400;
   throw error;
 }
 
-// Checks the prescription data sent by the doctor:
-//  - patient reference: 1-100 characters
-//  - at least one medicine, and no medicine twice
-//  - each item: valid medicineId, dosage 1-100 characters,
-//    quantity a positive whole number, instructions text up to 1000 characters
-// Used when creating, updating and submitting.
+// Doktorun gönderdiği reçete verisini kontrol eder:
+//  - hasta referansı: 1-100 karakter
+//  - en az bir ilaç olmalı ve aynı ilaç iki kez eklenemez
+//  - her kalem: geçerli medicineId, dozaj 1-100 karakter,
+//    miktar pozitif tam sayı, talimat en fazla 1000 karakterlik metin
+// Oluşturma, güncelleme ve gönderme işlemlerinde kullanılır.
 export function validatePrescriptionInput(patientReference, items) {
   if (typeof patientReference !== 'string' || patientReference.trim().length === 0 || patientReference.length > 100) {
     invalidInput('A valid patient reference is required (1-100 characters).');

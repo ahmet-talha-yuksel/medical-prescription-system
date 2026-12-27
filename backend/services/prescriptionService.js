@@ -1,19 +1,19 @@
 /*
- * Prescription database logic for doctors.
- * Every function takes the doctorId, so a doctor can only see or change
- * their own prescriptions.
- * Status flow: draft -> pending (submitted) -> approved / filled / cancelled.
- * Doctors can edit, delete or submit only "draft" prescriptions.
+ * Doktorlar için reçete veritabanı işlemleri.
+ * Her fonksiyon doctorId alır; böylece doktor sadece kendi reçetelerini
+ * görebilir veya değiştirebilir.
+ * Durum akışı: draft -> pending (gönderildi) -> approved / filled / cancelled.
+ * Doktor sadece "draft" reçeteleri düzenleyebilir, silebilir veya gönderebilir.
  *
- * Errors with error.status (400, 404, 409) are sent to the user as-is by the routes.
- * Other errors become a 500 "server error".
+ * error.status içeren hatalar (400, 404, 409) route'lar tarafından kullanıcıya olduğu gibi gönderilir.
+ * Diğer hatalar 500 "sunucu hatası" olur.
  */
 import pool from '../db.js';
 import {validatePrescriptionInput} from '../validators/prescriptionValidator.js';
 
 
-// Checks that every medicineId in the list exists in the medicines table.
-// Without this, MySQL would give a foreign key error (500) for a wrong id.
+// Listedeki her medicineId'nin medicines tablosunda olduğunu kontrol eder.
+// Bu olmasaydı yanlış bir id için MySQL foreign key hatası (500) verirdi.
 async function assertMedicinesExist(connection, items) {
   const ids = [...new Set(items.map((item) => item.medicineId))];
   const placeholders = ids.map(() => '?').join(', ');
@@ -31,7 +31,7 @@ async function assertMedicinesExist(connection, items) {
 }
 
 
-// Screen 3: list of the doctor's prescriptions, newest first.
+// Ekran 3: doktorun reçete listesi, en yeni en üstte.
 export async function getPrescriptionsByDoctor(doctorId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -53,8 +53,8 @@ export async function getPrescriptionsByDoctor(doctorId) {
   return rows;
 }
 
-// Screen 4: creates a new prescription with status "draft" and its medicine items.
-// Uses a transaction: if one item fails, nothing is saved.
+// Ekran 4: "draft" durumunda yeni bir reçete ve ilaç kalemlerini oluşturur.
+// Transaction kullanır: bir kalem bile başarısız olursa hiçbir şey kaydedilmez.
 export async function createDraftPrescription(doctorId, patientReference, items) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -104,8 +104,8 @@ export async function createDraftPrescription(doctorId, patientReference, items)
   }
 }
 
-// Screen 5: one prescription with its medicines (name, unit and stock included).
-// Returns 404 if it does not exist or belongs to another doctor.
+// Ekran 5: tek bir reçete ve ilaçları (ad, birim ve stok dahil).
+// Reçete yoksa veya başka bir doktora aitse 404 döner.
 export async function getPrescriptionById(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -153,8 +153,8 @@ export async function getPrescriptionById(doctorId, prescriptionId) {
   };
 }
 
-// Deletes a draft. Its items are deleted automatically (ON DELETE CASCADE).
-// Returns 409 if the prescription is not a draft anymore.
+// Bir taslağı siler. Kalemleri otomatik silinir (ON DELETE CASCADE).
+// Reçete artık taslak değilse 409 döner.
 export async function deleteDraftPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
@@ -208,9 +208,9 @@ export async function deleteDraftPrescription(doctorId, prescriptionId) {
   }
 }
 
-// Edit mode of Screen 4: updates a draft.
-// The old items are deleted and the new list is inserted again.
-// FOR UPDATE locks the row, so two requests cannot change it at the same time.
+// Ekran 4 düzenleme modu: bir taslağı günceller.
+// Eski kalemler silinir ve yeni liste baştan eklenir.
+// FOR UPDATE satırı kilitler; iki istek aynı anda değiştiremez.
 export async function updateDraftPrescription(
   doctorId,
   prescriptionId,
@@ -297,9 +297,9 @@ export async function updateDraftPrescription(
   }
 }
 
-// "Submit to pharmacy": changes status from "draft" to "pending".
-// The saved items are checked again before submitting.
-// After this, the pharmacist (Person 2) can see and fill it.
+// "Submit to pharmacy": durumu "draft"tan "pending"e çevirir.
+// Kaydedilmiş kalemler göndermeden önce tekrar kontrol edilir.
+// Bundan sonra eczacı (Kişi 2) reçeteyi görüp karşılayabilir.
 export async function submitPrescription(doctorId, prescriptionId) {
   if (!Number.isInteger(doctorId) || doctorId <= 0) {
     throw new Error('A valid doctor ID is required.');
