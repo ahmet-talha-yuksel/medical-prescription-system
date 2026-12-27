@@ -19,7 +19,7 @@ app.use('/api/auth', authRoutes);
 // Korunan endpointlerde önce kullanıcının kimliği doğrulanır.
 app.use('/api/prescriptions', authMiddleware, prescriptionRoutes);
 app.use('/api/medicines', authMiddleware, medicineRoutes);
-app.use('/api/pharmacists', authMiddleware, pharmacistRoutes); 
+app.use('/api/pharmacists/prescriptions', authMiddleware, pharmacistRoutes); 
 
 // Önce kullanıcının kimliğini doğruluyoruz,
 // ardından admin router'ına yönlendiriyoruz.

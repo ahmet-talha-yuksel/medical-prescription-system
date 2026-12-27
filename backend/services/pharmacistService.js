@@ -5,7 +5,7 @@ import {httpError} from '../utils/httpError.js';
 
 export async function getWaitingPrescriptions(search = '') {
     const [rows] = await pool.execute(
-        `SELECET id, parient_reference, status , created_at 
+        `SELECT id, patient_reference, status , created_at 
         FROM prescriptions
         WHERE status IN ('pending','approved') AND patient_reference LIKE ?
         ORDER BY created_at, id`,
@@ -50,7 +50,7 @@ export async function fillPrescription(UserId, id){
     const connection = await pool.getConnection();
     try{
         await connection.beginTransaction();
-        const [rows] = await onnection.execute(
+        const [rows] = await connection.execute(
             'SELECT status FROM prescriptions WHERE id = ? FOR UPDATE',
             [id]
         );

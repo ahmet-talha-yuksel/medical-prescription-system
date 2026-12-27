@@ -24,7 +24,7 @@ router.get('/',requireRole('pharmacist','admin','doctor'), async (req,res)=> {
 
 router.get('/:id',canEdit, async (req,res)=> {
   try{
-    res.status(201).json(await getMedicineById(req.params.id));
+    res.json(await getMedicineById(req.params.id));
   } catch (error) {
     sendError(res, error);
   }
