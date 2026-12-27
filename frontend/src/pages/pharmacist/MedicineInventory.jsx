@@ -11,10 +11,8 @@ import StockBadge from '../../components/pharmacist/StockBadge.jsx';
 import { AuthContext } from '../../context/AuthContext.jsx';
 import useMedicines from '../../hooks/useMedicines.js';
 import medicineService from '../../services/medicineService.js';
+import { LOW_STOCK_THRESHOLD } from '../../utils/stock.js';
 import '../../styles/doctor.css';
-
-// TEMPORARY: will come from the settings table (Person 3).
-const LOW_STOCK_THRESHOLD = 5;
 
 // Screen 8: medicine and stock list (/pharmacist/inventory).
 export default function MedicineInventory() {
@@ -25,7 +23,8 @@ export default function MedicineInventory() {
   const [message, setMessage] = useState(location.state?.message ?? '');
 
   const [search, setSearch] = useState('');
-  const [onlyLow, setOnlyLow] = useState(false);
+  // The pharmacist dashboard can open this page with "only low stock" turned on.
+  const [onlyLow, setOnlyLow] = useState(location.state?.onlyLow ?? false);
   const { medicines, setMedicines, loading, error } = useMedicines(search);
 
   const [toDelete, setToDelete] = useState(null);

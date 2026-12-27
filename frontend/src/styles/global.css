@@ -3,11 +3,14 @@
   color: #1e293b;
   background: #f5f7fa;
   line-height: 1.5;
+  --content-max: 1600px; /* widest a page can be (see .dashboard-content) */
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-a { color: #1d4ed8; }
+/* No underline under links anywhere; links are shown by color / buttons */
+a { color: #1d4ed8; text-decoration: none; }
+a:hover { text-decoration: none; }
 h1, h2 { margin-top: 0; }
 button { font: inherit; }
 
@@ -44,8 +47,29 @@ button { font: inherit; }
 
 .sidebar ul { list-style: none; padding: 0; margin: 0; }
 .sidebar a { display: block; padding: 0.6rem; border-radius: 4px; }
+.sidebar a:hover { background: #f1f5f9; }
 .sidebar a.active { background: #e8efff; font-weight: bold; }
-.dashboard-content { padding: 2rem; min-width: 0; }
+/* Main area: padding grows a little on big screens */
+.dashboard-content {
+  min-width: 0;
+  padding: clamp(1.5rem, 2.5vw, 3rem);
+  /* Background: white pills on blue (photo: Unsplash), lightened with an
+     82% light layer so tables and text stay easy to read.
+     Pills sit in the top-right corner. "fixed": stays in place while scrolling. */
+  background:
+    linear-gradient(rgba(245, 247, 250, 0.82), rgba(245, 247, 250, 0.82)),
+    url('../assets/images/panel-pills.webp') right top / cover no-repeat,
+    #f5f7fa;
+  background-attachment: fixed;
+}
+
+/* Every page is centered and has the same maximum width,
+   so wide monitors do not leave an empty right side. */
+.dashboard-content > * {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
 
 .button {
   padding: 0.6rem 1rem;

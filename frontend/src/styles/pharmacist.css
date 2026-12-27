@@ -1,4 +1,4 @@
 /* Pharmacist module styles. */
 .pharmacist-page {
-  max-width: 1000px;
+  /* Width: see .dashboard-content > * in global.css */
 }

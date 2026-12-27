@@ -10,9 +10,8 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import Header from '../../components/common/Header.jsx';
+import AuthLayout from '../../components/layout/AuthLayout.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
-import '../../styles/auth.css';
 
 export default function Register() {
 
@@ -65,79 +64,73 @@ export default function Register() {
   }
 
   return (
-    <>
-      <Header />
+    <AuthLayout
+      title="Create an account"
+      subtitle="Register as a doctor or a pharmacist."
+      footer={<>Already have an account? <Link to="/login">Sign in</Link></>}
+    >
+      <form className="auth-form" onSubmit={handleSubmit}>
 
-      <main className="auth-page">
+        {/* Kayıt sırasında oluşan hatayı gösteriyoruz. */}
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
-        <h1>Register</h1>
+        <label htmlFor="name">Full Name</label>
 
-        <form className="auth-form" onSubmit={handleSubmit}>
+        <input
+          id="name"
+          type="text"
+          placeholder="Enter your full name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="name"
+          maxLength={100}
+          required
+        />
 
-          {/* Kayıt sırasında oluşan hatayı gösteriyoruz. */}
-          {error && <p className="auth-error" role="alert">{error}</p>}
+        <label htmlFor="email">Email</label>
 
-          <label htmlFor="name">Full Name</label>
+        <input
+          id="email"
+          type="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          maxLength={150}
+          required
+        />
 
-          <input
-            id="name"
-            type="text"
-            placeholder="Enter your full name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            maxLength={100}
-            required
-          />
+        <label htmlFor="password">Password</label>
 
-          <label htmlFor="email">Email</label>
+        <input
+          id="password"
+          type="password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          required
+        />
 
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            maxLength={150}
-            required
-          />
+        {/* Kullanıcının kayıt olmak istediği rolü seçmesini sağlıyoruz. */}
+        <label htmlFor="role">Role</label>
 
-          <label htmlFor="password">Password</label>
+        <select
+          id="role"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          required
+        >
+          <option value="doctor">Doctor</option>
+          <option value="pharmacist">Pharmacist</option>
+        </select>
 
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-          />
+        {/* İstek devam ederken tekrar kayıt yapılmasını engelliyoruz. */}
+        <button type="submit" disabled={loading}>
+          {loading ? 'Registering...' : 'Register'}
+        </button>
 
-          {/* Kullanıcının kayıt olmak istediği rolü seçmesini sağlıyoruz. */}
-          <label htmlFor="role">Role</label>
-
-          <select
-            id="role"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            required
-          >
-            <option value="doctor">Doctor</option>
-            <option value="pharmacist">Pharmacist</option>
-          </select>
-
-          {/* İstek devam ederken tekrar kayıt yapılmasını engelliyoruz. */}
-          <button type="submit" disabled={loading}>
-            {loading ? 'Registering...' : 'Register'}
-          </button>
-
-        </form>
-
-        <Link to="/login">Go to login</Link>
-
-      </main>
-    </>
+      </form>
+    </AuthLayout>
   );
 }

@@ -74,17 +74,19 @@ export default function PrescriptionFulfillment() {
 
   return (
     <section className="doctor-page">
-      <Link className="back-link" to="/pharmacist/fulfillment">
-        <ArrowLeft size={18} aria-hidden="true" />
-        Back to waiting prescriptions
-      </Link>
-
+      {/* Title with the status, and the way back to the waiting list */}
       <PageTitle
         icon={FileText}
         title={`Prescription #${prescription.id}`}
         subtitle={`Patient: ${prescription.patient_reference}`}
       >
-        <StatusBadge status={status} />
+        <div className="page-actions">
+          <StatusBadge status={status} />
+          <Link className="button button-secondary" to="/pharmacist/fulfillment">
+            <ArrowLeft size={18} aria-hidden="true" />
+            Waiting prescriptions
+          </Link>
+        </div>
       </PageTitle>
 
       {message && <SuccessMessage onClose={() => setMessage('')}>{message}</SuccessMessage>}

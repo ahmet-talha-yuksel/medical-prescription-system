@@ -113,17 +113,22 @@ export default function PrescriptionDetail() {
 
   return (
     <section className="doctor-page">
-      <Link className="back-link" to="/doctor/prescriptions">
-        <ArrowLeft size={18} aria-hidden="true" />
-        Back to my prescriptions
-      </Link>
-
-            {/* Title, and a shortcut to start a new prescription */}
-      <PageTitle icon={FileText} title={`Prescription #${prescription.id}`}>
-        <Link className="button button-primary" to="/doctor/prescriptions/create">
-          <Plus size={18} aria-hidden="true" />
-          New prescription
-        </Link>
+      {/* Title, the way back to the list, and a shortcut to start a new prescription */}
+      <PageTitle
+        icon={FileText}
+        title={`Prescription #${prescription.id}`}
+        subtitle={`Patient: ${prescription.patient_reference}`}
+      >
+        <div className="page-actions">
+          <Link className="button button-secondary" to="/doctor/prescriptions">
+            <ArrowLeft size={18} aria-hidden="true" />
+            My prescriptions
+          </Link>
+          <Link className="button button-primary" to="/doctor/prescriptions/create">
+            <Plus size={18} aria-hidden="true" />
+            New prescription
+          </Link>
+        </div>
       </PageTitle>
 
       {/* Green success message and red error message */}
