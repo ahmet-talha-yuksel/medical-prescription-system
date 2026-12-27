@@ -1,0 +1,62 @@
+import pool from "../db.js";
+import { httpError } from "../utils/httpError.js";
+
+
+// Sistemde kayıtlı bütün kullanıcıları listeleyen fonksiyon.
+export async function getUsers() {
+
+    // MySQL sorgusu asenkron olduğu için await kullanıyoruz.
+    // [users] ile sorgunun yalnızca sonuç dizisini alıyoruz.
+    // Güvenlik nedeniyle password_hash sütununu getirmiyoruz.
+    const [users] = await pool.query(
+        "SELECT id, name, email, role, created_at FROM users"
+    );
+
+    // Kullanıcı listesini route katmanına döndürüyoruz.
+    return users;
+}
+
+// Verilen ID'ye sahip kullanıcıyı getiren fonksiyon.
+export async function getUserById(id) {
+
+    // ID'ye göre veritabanında kullanıcı arıyoruz.
+    // SQL Injection saldırılarını önlemek için ? kullanıyoruz.
+    const [users] = await pool.query(
+        "SELECT id, name, email, role, created_at FROM users WHERE id = ?",
+        [id]
+    );
+
+    // Kullanıcı bulunamadıysa 404 hatası oluşturuyoruz.
+    if (users.length === 0) {
+        throw httpError(404, "User not found.");
+    }
+
+    // ID benzersiz olduğu için bulunan ilk kullanıcıyı döndürüyoruz.
+    return users[0];
+}
+
+// Verilen ID'ye sahip kullanıcının rolünü değiştiren fonksiyon.
+export async function updateUserRole(id, role) {
+
+    // Sistemde kullanılabilecek geçerli rolleri tanımlıyoruz.
+    const validRoles = ["admin", "doctor", "pharmacist"];
+
+    // Gönderilen rol geçerli değilse 400 hatası oluşturuyoruz.
+    if (!validRoles.includes(role)) {
+        throw httpError(400, "Invalid role.");
+    }
+
+    // Kullanıcının veritabanında bulunup bulunmadığını kontrol ediyoruz.
+    // Kullanıcı bulunamazsa getUserById zaten 404 hatası oluşturacak.
+    await getUserById(id);
+
+    // Kullanıcının rolünü veritabanında güncelliyoruz.
+    // Parametrelerin sırası SQL sorgusundaki ? işaretleriyle aynı olmalı.
+    await pool.query(
+        "UPDATE users SET role = ? WHERE id = ?",
+        [role, id]
+    );
+
+    // Kullanıcının güncellenmiş bilgilerini döndürüyoruz.
+    return await getUserById(id);
+}

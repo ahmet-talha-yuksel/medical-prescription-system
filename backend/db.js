@@ -10,6 +10,7 @@ const pool = mysql.createPool({
     allowPublicKeyRetrieval: ['localhost', '127.0.0.1', '::1'].includes(process.env.DB_HOST),
     waitForConnections: true,
     connectionLimit: 10,
+    
 });
 
 export default pool;
