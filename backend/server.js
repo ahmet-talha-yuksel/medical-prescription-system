@@ -2,7 +2,8 @@ import express from 'express';
 import pool from './db.js';
 import prescriptionRoutes from './routes/prescriptionRoutes.js';
 import medicineRoutes from './routes/medicineRoutes.js';
-// import pharmacistRoutes from './routes/pharmacistRoutes.js'; // dosyalar geldiğinde yorum satırı gidecek
+
+import pharmacistRoutes from './routes/pharmacistRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import { authMiddleware } from './middleware/authMiddleware.js';
 
@@ -17,7 +18,7 @@ app.use('/api/auth', authRoutes);
 // Korunan endpointlerde önce kullanıcının kimliği doğrulanır.
 app.use('/api/prescriptions', authMiddleware, prescriptionRoutes);
 app.use('/api/medicines', authMiddleware, medicineRoutes);
-// app.use('/api/pharmacists', authMiddleware, pharmacistRoutes); // dosyalar geldiğinde yorum satırı gidece
+app.use('/api/pharmacists', authMiddleware, pharmacistRoutes); 
 
 app.get('/api/health', async (req, res) => {
     try {
