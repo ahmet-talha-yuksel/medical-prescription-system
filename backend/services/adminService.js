@@ -33,7 +33,7 @@ export async function getUsers() {
     // [users] ile sorgunun yalnızca sonuç dizisini alıyoruz.
     // Güvenlik nedeniyle password_hash sütununu getirmiyoruz.
     const [users] = await pool.query(
-        "SELECT id, name, email, role, created_at FROM users"
+        "SELECT id, name, email, role, is_active, created_at FROM users"
     );
 
     // Kullanıcı listesini route katmanına döndürüyoruz.
@@ -46,7 +46,7 @@ export async function getUserById(id) {
     // ID'ye göre veritabanında kullanıcı arıyoruz.
     // SQL Injection saldırılarını önlemek için ? kullanıyoruz.
     const [users] = await pool.query(
-        "SELECT id, name, email, role, created_at FROM users WHERE id = ?",
+        "SELECT id, name, email, role, is_active, created_at FROM users WHERE id = ?",
         [id]
     );
 
@@ -112,4 +112,20 @@ export async function deleteUser(id) {
         // Beklenmeyen hataları route katmanına iletiyoruz.
         throw error;
     }
+}
+
+// Kullanıcı hesabını etkinleştirir veya devre dışı bırakır.
+export async function updateUserStatus(id, isActive) {
+    if (typeof isActive !== "boolean") {
+        throw httpError(400, "Invalid account status.");
+    }
+
+    await getUserById(id);
+
+    await pool.query(
+        "UPDATE users SET is_active = ? WHERE id = ?",
+        [isActive, id]
+    );
+
+    return await getUserById(id);
 }

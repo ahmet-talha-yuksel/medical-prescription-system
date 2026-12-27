@@ -7,7 +7,7 @@
  */
 
 import { Router } from "express";
-import {getUsers, getUserById, updateUserRole, deleteUser} from "../services/adminService.js";
+import {getUsers, getUserById, updateUserRole, deleteUser, updateUserStatus} from "../services/adminService.js";
 import { httpError, sendError } from "../utils/httpError.js";
 import { requireRole } from "../middleware/requireRole.js";
 
@@ -130,6 +130,31 @@ router.delete("/users/:id", async (req, res) => {
     } catch (error) {
 
         // Oluşan hatayı HTTP cevabına dönüştürüyoruz.
+        return sendError(res, error);
+    }
+});
+
+// PATCH /api/admin/users/:id/status
+// Kullanıcının hesap durumunu değiştirir.
+router.patch("/users/:id/status", async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            throw httpError(400, "Invalid user ID.");
+        }
+
+        if (id === req.user.id) {
+            throw httpError(403, "You cannot disable your own account.");
+        }
+
+        const { is_active } = req.body ?? {};
+
+        const user = await updateUserStatus(id, is_active);
+
+        return res.status(200).json(user);
+
+    } catch (error) {
         return sendError(res, error);
     }
 });

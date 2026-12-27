@@ -9,6 +9,7 @@ CREATE TABLE users (
     email VARCHAR(150) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL, -- Şifreler güvenlik için database'e kaydedilirken hash edilecek.
     role ENUM('admin', 'doctor', 'pharmacist') NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

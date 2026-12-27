@@ -124,7 +124,7 @@ export async function login(email, password) {
 
     // E-posta adresine ait kullanıcı bilgilerini getirir.
     const [users] = await pool.query(
-        "SELECT id, name, email, password_hash, role FROM users WHERE email = ?",
+        "SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = ?",
         [email]
     );
 
@@ -145,6 +145,10 @@ export async function login(email, password) {
         throw httpError(401, "Invalid email or password.");
     }
 
+    // Devre dışı bırakılan hesapların giriş yapmasını engeller.
+    if (!user.is_active) {
+        throw httpError(403, "Your account is disabled.");
+    }
     // Başarılı giriş yapan kullanıcı için JWT oluşturur.
     const token = jwt.sign(
         {
