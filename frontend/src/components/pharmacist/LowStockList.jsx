@@ -1,17 +1,17 @@
 import { Link } from 'react-router';
 import { CircleCheck, Pill } from 'lucide-react';
 import StockBadge from './StockBadge.jsx';
-import { LOW_STOCK_THRESHOLD } from '../../utils/stock.js';
 
 /**
  * Medicines that are out of stock or running low, lowest stock first.
  * Props:
  *  - medicines: list from GET /api/medicines
  *  - loading, error: state of that request
+ *  - threshold: low stock threshold from system settings
  *  - limit: how many rows to show (default 6)
  *  - editable: true -> each row links to the medicine's edit page (pharmacist / admin)
  */
-export default function LowStockList({ medicines, loading, error, limit = 6, editable = false }) {
+export default function LowStockList({ medicines, loading, error, threshold, limit = 6, editable = false }) {
   if (loading) {
     return <p className="empty-state">Loading stock...</p>;
   }
@@ -21,14 +21,14 @@ export default function LowStockList({ medicines, loading, error, limit = 6, edi
   }
 
   const low = medicines
-    .filter((medicine) => medicine.stock_quantity <= LOW_STOCK_THRESHOLD)
+    .filter((medicine) => medicine.stock_quantity <= threshold)
     .sort((a, b) => a.stock_quantity - b.stock_quantity || a.name.localeCompare(b.name));
 
   if (low.length === 0) {
     return (
       <p className="empty-state stock-all-good">
         <CircleCheck size={20} aria-hidden="true" />
-        Every medicine has more than {LOW_STOCK_THRESHOLD} units in stock.
+        Every medicine has more than {threshold} units in stock.
       </p>
     );
   }
@@ -46,7 +46,7 @@ export default function LowStockList({ medicines, loading, error, limit = 6, edi
                   {medicine.stock_quantity} {medicine.unit} left
                 </small>
               </span>
-              <StockBadge quantity={medicine.stock_quantity} threshold={LOW_STOCK_THRESHOLD} />
+              <StockBadge quantity={medicine.stock_quantity} threshold={threshold} />
             </>
           );
 

@@ -189,7 +189,7 @@ export async function getDashboardStats() {
     const [medicineStats] = await pool.query(`
         SELECT
             COUNT(*) AS total_medicines,
-            COUNT(CASE WHEN stock_quantity <= ? THEN 1 END)
+            COUNT(CASE WHEN stock_quantity > 0 AND stock_quantity <= ? THEN 1 END)
                 AS low_stock_medicines,
             COUNT(CASE WHEN stock_quantity = 0 THEN 1 END)
                 AS out_of_stock_medicines

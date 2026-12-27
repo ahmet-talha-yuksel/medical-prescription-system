@@ -1,10 +1,19 @@
-// A medicine with this many units or fewer counts as "low stock".
-// TEMPORARY: will come from the settings table (Person 3).
-export const LOW_STOCK_THRESHOLD = 5;
+/*
+ * stock.js
+ *
+ * Admin tarafından belirlenen stok eşiğine göre
+ * ilaçların stok durumunu hesaplar.
+ */
 
-// 'out' (0), 'low' (1..threshold) or 'ok'
-export function stockLevel(quantity) {
+// Varsayılan değer, eski bileşenlerle uyumluluk için korunur.
+export const LOW_STOCK_THRESHOLD = 10;
+
+// 'out': stok yok, 'low': düşük stok, 'ok': yeterli stok.
+export function stockLevel(quantity, threshold = LOW_STOCK_THRESHOLD) {
+
   if (quantity <= 0) return 'out';
-  if (quantity <= LOW_STOCK_THRESHOLD) return 'low';
+
+  if (quantity <= threshold) return 'low';
+
   return 'ok';
 }
