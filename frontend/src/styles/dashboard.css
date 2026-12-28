@@ -1,0 +1,107 @@
+.dashboard-content:has(> .role-dashboard) {
+  background: radial-gradient(ellipse at top right, #efe6ff 0%, #f7f7fc 42%, #f6f7fb 100%);
+}
+
+.role-dashboard {
+  --primary: var(--brand-primary);
+  --primary-dark: var(--brand-dark);
+  --primary-light: var(--brand-light);
+  --text-muted: #514b69;
+  --radius: 16px;
+  --shadow: 0 8px 22px -18px #30195a66;
+  color: #211c39;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.role-dashboard .page-header {
+  padding: clamp(1rem, 3vw, 2rem);
+  min-height: 124px;
+  border: 1px solid #e5d8fb;
+  border-radius: 20px;
+  background: linear-gradient(110deg, #fff 25%, #f0e5ff);
+}
+
+.role-dashboard .page-title h1 {
+  font-size: clamp(1.35rem, 2.8vw, 2rem);
+  letter-spacing: -0.035em;
+}
+
+.role-dashboard .stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr));
+}
+
+.role-dashboard .stat-card,
+.role-dashboard .admin-stat-card,
+.role-dashboard .dashboard-grid .card {
+  border: 1px solid #e6e0f0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.role-dashboard .stat-card,
+.role-dashboard .admin-stat-card {
+  padding: 1rem;
+}
+
+.role-dashboard .stat-value,
+.role-dashboard .admin-stat-card p {
+  font-variant-numeric: tabular-nums;
+  color: #26154b;
+}
+
+.role-dashboard .admin-stat-card h2 {
+  margin: 0 0 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.role-dashboard > h2 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.role-dashboard .card-header .card-title {
+  text-align: left;
+}
+
+.role-dashboard .admin-table-wrapper {
+  border: 1px solid #e6e0f0;
+  border-radius: var(--radius);
+}
+
+.role-dashboard .admin-table th {
+  background: var(--brand-light);
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.role-dashboard .admin-action,
+.role-dashboard .dashboard-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-color: var(--brand-primary);
+  border-radius: 9px;
+  background: var(--brand-primary);
+}
+
+.role-dashboard .dashboard-refresh {
+  border-color: #e0d0f6;
+  background: white;
+  color: var(--brand-dark);
+}
+
+@media (max-width: 600px) {
+  .role-dashboard .page-title {
+    gap: 0.75rem;
+  }
+
+  .role-dashboard .page-title-icon {
+    width: 42px;
+    height: 42px;
+  }
+}

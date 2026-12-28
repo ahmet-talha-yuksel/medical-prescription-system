@@ -8,7 +8,10 @@
  */
 
 import { Link, useNavigate } from 'react-router';
-import { Pill, UserCircle, LogOut } from 'lucide-react';
+import { UserCircle, LogOut } from 'lucide-react';
+import ThemeToggle from './ThemeToggle.jsx';
+import BrandLogo from './BrandLogo.jsx';
+import { dashboardRoutes } from '../../utils/dashboardRoutes.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function Header() {
@@ -28,16 +31,16 @@ export default function Header() {
     <header className="header">
 
       {/* Uygulamanın logosu ve adı. */}
-      <Link className="brand" to="/">
-        <Pill size={28} />
-
-        <div className="brand-text">
-          <strong>Medical Prescription</strong>
-          <span>Management System</span>
-        </div>
-      </Link>
+      {user && dashboardRoutes[user.role] ? (
+        <Link className="brand" to={dashboardRoutes[user.role]}>
+          <BrandLogo />
+        </Link>
+      ) : (
+        <span className="brand"><BrandLogo /></span>
+      )}
 
       <nav className="header-links" aria-label="Main navigation">
+        <ThemeToggle />
 
         {!isAuthenticated && <Link to="/login">Login</Link>}
         {!isAuthenticated && <Link to="/register">Register</Link>}

@@ -11,8 +11,9 @@
  *  - children: form
  *  - footer: kartın altındaki bağlantı (ör. "Hesabın yok mu?")
  */
-import { Link } from 'react-router';
-import { ClipboardList, PackageCheck, ShieldCheck, Stethoscope } from 'lucide-react';
+import ThemeToggle from '../common/ThemeToggle.jsx';
+import BrandLogo from '../common/BrandLogo.jsx';
+import { ClipboardList, PackageCheck, ShieldCheck } from 'lucide-react';
 import authPhoto from '../../assets/images/auth-doctor.webp';
 import '../../styles/auth.css';
 
@@ -30,13 +31,6 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         className="auth-visual"
         style={{ backgroundImage: `url(${authPhoto})` }}
       >
-        <Link className="auth-brand" to="/">
-          <span className="auth-brand-icon">
-            <Stethoscope size={22} aria-hidden="true" />
-          </span>
-          Medical Prescription System
-        </Link>
-
         <div className="auth-visual-text">
           <h2>Prescriptions, from the doctor's desk to the pharmacy shelf.</h2>
           <ul>
@@ -53,14 +47,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
       </aside>
 
       <main className="auth-main">
+        <div className="auth-theme"><ThemeToggle /></div>
         <div className="auth-card">
-          {/* Fotoğraf gizlendiğinde (küçük ekran) marka burada görünür. */}
-          <Link className="auth-brand auth-brand-compact" to="/">
-            <span className="auth-brand-icon">
-              <Stethoscope size={20} aria-hidden="true" />
-            </span>
-            Medical Prescription System
-          </Link>
+          <div className="auth-brand"><BrandLogo /></div>
 
           <h1>{title}</h1>
           {subtitle && <p className="auth-subtitle">{subtitle}</p>}

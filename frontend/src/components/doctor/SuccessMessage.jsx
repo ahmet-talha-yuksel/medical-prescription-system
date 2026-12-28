@@ -1,6 +1,6 @@
 import { CircleCheck, X } from 'lucide-react';
 
-// Green message box. If onClose is given, an X button is shown to hide it.
+// Success message. If onClose is given, an X button is shown to hide it.
 export default function SuccessMessage({ children, onClose }) {
   return (
     <div className="success-message" role="status">

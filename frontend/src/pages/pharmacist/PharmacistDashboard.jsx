@@ -99,7 +99,7 @@ export default function PharmacistDashboard() {
   const stockValue = (value) => (stockLoading || stockError ? '–' : value);
 
   return (
-    <section className="doctor-page">
+    <section className="doctor-page role-dashboard">
       <PageTitle
         icon={LayoutDashboard}
         title={user?.name ? `Welcome, ${user.name}` : 'Pharmacist Dashboard'}

@@ -5,9 +5,12 @@ export default function Sidebar({ items = [] }) {
     <aside className="sidebar">
       <nav aria-label="Dashboard navigation">
         <ul>
-          {items.map(({ path, label }) => (
+          {items.map(({ path, label, icon: Icon }) => (
             <li key={path}>
-              <NavLink to={path} end>{label}</NavLink>
+              <NavLink className="sidebar-link" to={path} end>
+                <Icon size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </NavLink>
             </li>
           ))}
         </ul>

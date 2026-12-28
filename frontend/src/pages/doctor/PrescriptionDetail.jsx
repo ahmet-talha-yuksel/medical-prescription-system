@@ -131,7 +131,7 @@ export default function PrescriptionDetail() {
         </div>
       </PageTitle>
 
-      {/* Green success message and red error message */}
+      {/* Success and error messages */}
       {message && (
         <SuccessMessage onClose={() => setMessage('')}>{message}</SuccessMessage>
       )}

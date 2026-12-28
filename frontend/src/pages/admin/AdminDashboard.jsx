@@ -9,6 +9,8 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router';
+import { RefreshCw, ShieldCheck, Users } from 'lucide-react';
+import PageTitle from '../../components/doctor/PageTitle.jsx';
 import adminService from '../../services/adminService.js';
 import '../../styles/admin.css';
 
@@ -92,10 +94,24 @@ export default function AdminDashboard() {
   };
 
   return (
-    <section className="admin-page">
+    <section className="admin-page role-dashboard">
 
-      <h1>Admin Dashboard</h1>
-      <p>System administration overview.</p>
+      <PageTitle
+        icon={ShieldCheck}
+        title="Admin Dashboard"
+        subtitle="Monitor users, prescriptions, and inventory."
+      >
+        <div className="dashboard-actions">
+          <button className="dashboard-refresh" type="button" onClick={loadDashboard} disabled={loading || saving}>
+            <RefreshCw size={16} aria-hidden="true" />
+            Refresh
+          </button>
+          <Link className="admin-action" to="/admin/users">
+            <Users size={16} aria-hidden="true" />
+            Manage users
+          </Link>
+        </div>
+      </PageTitle>
 
       {error && (
         <div className="admin-error" role="alert">
@@ -108,13 +124,6 @@ export default function AdminDashboard() {
           {success}
         </div>
       )}
-
-      <button
-        onClick={loadDashboard}
-        disabled={loading || saving}
-      >
-        Refresh Dashboard
-      </button>
 
       {loading && <p>Loading dashboard...</p>}
 
@@ -298,11 +307,6 @@ export default function AdminDashboard() {
             </div>
 
           )}
-
-          <Link className="admin-action" to="/admin/users">
-            Manage Users
-          </Link>
-
         </>
       )}
 

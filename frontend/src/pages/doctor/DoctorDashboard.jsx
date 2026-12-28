@@ -90,7 +90,7 @@ export default function DoctorDashboard() {
   const drafts = sorted.filter((p) => p.status === 'draft');
 
   return (
-    <section className="doctor-page">
+    <section className="doctor-page role-dashboard">
       <PageTitle
         icon={LayoutDashboard}
         title={user?.name ? `Welcome, ${user.name}` : 'Doctor Dashboard'}

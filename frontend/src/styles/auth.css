@@ -1,8 +1,8 @@
 /* Authentication module styles (Login / Register, see AuthLayout.jsx). */
 
 .auth-shell {
-  --auth-primary: #0f766e;
-  --auth-primary-dark: #115e59;
+  --auth-primary: var(--brand-primary);
+  --auth-primary-dark: var(--brand-dark);
   --auth-text: #0f172a;
   --auth-muted: #64748b;
   --auth-border: #cbd5e1;
@@ -21,7 +21,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 2rem;
   padding: clamp(2rem, 4vw, 4rem);
   overflow: hidden;
@@ -32,34 +32,18 @@
   isolation: isolate;
 }
 
-/* Teal layer over the photo: keeps the text readable and the photo subtle */
 .auth-visual::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background:
-    linear-gradient(160deg, rgba(17, 94, 89, 0.78) 0%, rgba(15, 118, 110, 0.55) 45%, rgba(15, 23, 42, 0.82) 100%);
+  background: linear-gradient(160deg, #27104bae, #180d36e8);
 }
 
 .auth-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: inherit;
-  font-size: 1.1rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.auth-brand-icon {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(6px);
+  display: block;
+  width: min(290px, 100%);
+  margin: 0 0 clamp(1rem, 3vh, 2rem) max(-24px, -8%);
 }
 
 .auth-visual-text {
@@ -117,17 +101,6 @@
   animation: auth-fade-in 0.35s ease;
 }
 
-/* Only shown when the photo panel is hidden (small screens) */
-.auth-brand-compact {
-  display: none;
-  margin-bottom: 2rem;
-  color: var(--auth-primary);
-}
-
-.auth-brand-compact .auth-brand-icon {
-  background: #f0fdfa;
-}
-
 .auth-card h1 {
   margin: 0;
   font-size: 2rem;
@@ -171,7 +144,7 @@
 .auth-form select:focus-visible {
   border-color: var(--auth-primary);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 18%, transparent);
 }
 
 .auth-form button {
@@ -238,8 +211,8 @@
     display: none;
   }
 
-  .auth-brand-compact {
-    display: inline-flex;
+  .auth-brand {
+    width: min(260px, 100%);
   }
 
   .auth-main {

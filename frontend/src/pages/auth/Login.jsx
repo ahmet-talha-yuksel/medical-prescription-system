@@ -9,6 +9,7 @@
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { dashboardRoutes } from '../../utils/dashboardRoutes.js';
 import AuthLayout from '../../components/layout/AuthLayout.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 
@@ -46,13 +47,7 @@ export default function Login() {
       const user = await login(email, password);
 
       // Kullanıcıyı rolüne göre ilgili panele yönlendiriyoruz.
-      const dashboards = {
-        admin: '/admin',
-        doctor: '/doctor',
-        pharmacist: '/pharmacist'
-      };
-
-      navigate(dashboards[user.role] ?? '/login', {
+      navigate(dashboardRoutes[user.role] ?? '/login', {
         replace: true
       });
 

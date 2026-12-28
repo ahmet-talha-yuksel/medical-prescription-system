@@ -211,7 +211,7 @@ export default function CreatePrescription() {
       }
     }
 
-    // 4) Go to the detail page. The message is shown there in a green box.
+    // 4) Go to the detail page. The message is shown there in a success message.
     navigate(`/doctor/prescriptions/${saved.id}`, { state: { message } });
   }
 
