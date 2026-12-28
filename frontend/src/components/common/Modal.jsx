@@ -2,16 +2,16 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 /*
- * Popup window shown over a dark background.
+ * Karanlık arka plan üzerinde gösterilen açılır pencere.
  * Props:
- *  - isOpen: show or hide the popup
- *  - title: heading of the popup
- *  - icon: optional element shown above the title
- *  - onClose: optional; if given, the X button, the Escape key and
- *    a click on the dark background close the popup
+ *  - isOpen: pencereyi göster veya gizle
+ *  - title: pencerenin başlığı
+ *  - icon: başlığın üstünde gösterilen isteğe bağlı öğe
+ *  - onClose: isteğe bağlı; verilirse X butonu, Escape tuşu ve
+ *    karanlık arka plana tıklama pencereyi kapatır
  */
 export default function Modal({ isOpen = false, title = 'Modal', icon, onClose, children }) {
-  // Close with the Escape key
+  // Escape tuşuyla kapat
   useEffect(() => {
     if (!isOpen || !onClose) return;
 
@@ -27,7 +27,7 @@ export default function Modal({ isOpen = false, title = 'Modal', icon, onClose, 
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      {/* stopPropagation: a click inside the popup must not close it */}
+      {/* stopPropagation: pencerenin içine tıklamak onu kapatmamalı */}
       <div
         className="modal"
         role="dialog"

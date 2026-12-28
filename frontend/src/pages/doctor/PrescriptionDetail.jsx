@@ -12,26 +12,26 @@ import { formatDateTime } from '../../utils/formatDate.js';
 import '../../styles/doctor.css';
 
 /*
- * Screen 5: Prescription detail (/doctor/prescriptions/:id).
- * Shows one prescription and its medicines.
- * Edit / Submit / Delete buttons are shown only when the status is "draft".
+ * Ekran 5: Reçete detayı (/doctor/prescriptions/:id).
+ * Bir reçeteyi ve ilaçlarını gösterir.
+ * Edit / Submit / Delete butonları sadece durum "draft" iken görünür.
  */
 export default function PrescriptionDetail() {
-  const { id } = useParams();       // prescription id from the URL
+  const { id } = useParams();       // URL'deki reçete id'si
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [prescription, setPrescription] = useState(null); // data from the server
+  const [prescription, setPrescription] = useState(null); // sunucudan gelen veri
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');                 // page could not be loaded
+  const [error, setError] = useState('');                 // sayfa yüklenemedi
 
-  // Message from the previous page (for example "Draft saved." from the form)
+  // Önceki sayfadan gelen mesaj (örneğin formdan gelen "Draft saved.")
   const [message, setMessage] = useState(location.state?.message ?? '');
-  const [actionError, setActionError] = useState('');     // submit or delete failed
-  const [busy, setBusy] = useState(false);                // a button action is running
-  const [confirmDelete, setConfirmDelete] = useState(false); // is the delete popup open?
+  const [actionError, setActionError] = useState('');     // gönderme veya silme başarısız oldu
+  const [busy, setBusy] = useState(false);                // bir buton işlemi sürüyor
+  const [confirmDelete, setConfirmDelete] = useState(false); // silme penceresi açık mı?
 
-  // Load the prescription when the page opens.
+  // Sayfa açılınca reçeteyi yükle.
   useEffect(() => {
     let active = true;
 
@@ -53,7 +53,7 @@ export default function PrescriptionDetail() {
     };
   }, [id]);
 
-  // "Submit to pharmacy" button: changes the status from draft to pending.
+  // "Submit to pharmacy" butonu: durumu draft'tan pending'e çevirir.
   async function handleSubmitPrescription() {
     setBusy(true);
     setActionError('');
@@ -70,7 +70,7 @@ export default function PrescriptionDetail() {
     }
   }
 
-  // "Yes, delete" button in the popup: deletes the draft and goes back to the list.
+  // Penceredeki "Yes, delete" butonu: taslağı siler ve listeye döner.
   async function handleDelete() {
     setBusy(true);
     setActionError('');
@@ -87,9 +87,9 @@ export default function PrescriptionDetail() {
     }
   }
 
-  // --- What the page shows ---
+  // --- Sayfada gösterilenler ---
 
-  // Still loading
+  // Hâlâ yükleniyor
   if (loading) {
     return (
       <section className="doctor-page">
@@ -98,7 +98,7 @@ export default function PrescriptionDetail() {
     );
   }
 
-  // Could not load (not found, or it belongs to another doctor)
+  // Yüklenemedi (bulunamadı veya başka bir doktora ait)
   if (error) {
     return (
       <section className="doctor-page">
@@ -108,12 +108,12 @@ export default function PrescriptionDetail() {
     );
   }
 
-    // Only drafts can be changed. After submit, the doctor cannot change it.
+    // Sadece taslaklar değiştirilebilir. Gönderildikten sonra doktor değiştiremez.
   const isDraft = prescription.status === 'draft';
 
   return (
     <section className="doctor-page">
-      {/* Title, the way back to the list, and a shortcut to start a new prescription */}
+      {/* Başlık, listeye dönüş ve yeni reçete başlatma kısayolu */}
       <PageTitle
         icon={FileText}
         title={`Prescription #${prescription.id}`}
@@ -137,7 +137,7 @@ export default function PrescriptionDetail() {
       )}
       {actionError && <Alert>{actionError}</Alert>}
 
-      {/* Summary card: patient, status, dates (2 x 2 grid) */}
+      {/* Özet kartı: hasta, durum, tarihler (2 x 2 ızgara) */}
       <dl className="prescription-meta card">
         <div className="meta-item">
           <dt>Patient reference</dt>
@@ -168,7 +168,7 @@ export default function PrescriptionDetail() {
         </div>
       </dl>
 
-      {/* Medicines card */}
+      {/* İlaçlar kartı */}
       <div className="card">
         <h2 className="card-title">
           <Pill size={22} aria-hidden="true" />
@@ -206,7 +206,7 @@ export default function PrescriptionDetail() {
         </div>
       </div>
 
-      {/* Action buttons (drafts only) */}
+      {/* İşlem butonları (sadece taslaklarda) */}
       {isDraft && (
         <div className="detail-actions">
           <Link
@@ -231,8 +231,8 @@ export default function PrescriptionDetail() {
         </div>
       )}
 
-      {/* Delete confirmation popup. Opens when "Delete" is clicked.
-          While deleting (busy), it cannot be closed. */}
+      {/* Silme onay penceresi. "Delete" tıklanınca açılır.
+          Silme sürerken (busy) kapatılamaz. */}
       <Modal
         isOpen={confirmDelete}
         title="Delete prescription"

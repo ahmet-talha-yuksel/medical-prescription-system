@@ -1,22 +1,22 @@
 /*
- * HTTP endpoints for doctors: /api/prescriptions
- *   GET    /             -> list my prescriptions
- *   POST   /             -> create a draft
- *   GET    /:id          -> details of one prescription
- *   PUT    /:id          -> update a draft
- *   DELETE /:id          -> delete a draft
- *   POST   /:id/submit   -> send a draft to the pharmacy
+ * Doktorlar için HTTP endpoint'leri: /api/prescriptions
+ *   GET    /             -> reçetelerimi listele
+ *   POST   /             -> taslak oluştur
+ *   GET    /:id          -> tek bir reçetenin detayı
+ *   PUT    /:id          -> taslağı güncelle
+ *   DELETE /:id          -> taslağı sil
+ *   POST   /:id/submit   -> taslağı eczaneye gönder
  *
- * Each route: 1) checks sign-in (401) and doctor role (403),
- *             2) calls the service, 3) turns errors into HTTP answers.
- * req.user is set by the auth middleware (Person 3).
+ * Her route: 1) girişi (401) ve doktor rolünü (403) kontrol eder,
+ *             2) servisi çağırır, 3) hataları HTTP cevabına çevirir.
+ * req.user değerini auth middleware'i doldurur (Kişi 3).
  */
 import {Router} from 'express';
 import {createDraftPrescription, getPrescriptionsByDoctor, getPrescriptionById, deleteDraftPrescription,updateDraftPrescription,submitPrescription} from '../services/prescriptionService.js';
 
 const router = Router();
 
-// List my prescriptions (Screen 3)
+// Reçetelerimi listele (Ekran 3)
 router.get('/', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Create a new draft (Screen 4)
+// Yeni taslak oluştur (Ekran 4)
 router.post('/', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
@@ -76,7 +76,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// Details of one prescription (Screen 5)
+// Tek bir reçetenin detayı (Ekran 5)
 router.get('/:id', async (req, res) => {
     if (!req.user) {
         return res.status(401).json({
@@ -106,7 +106,7 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// Delete a draft. Returns 204 (no content) on success.
+// Taslağı sil. Başarılı olursa 204 (içerik yok) döner.
 router.delete('/:id', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({
@@ -145,7 +145,7 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
-// Update a draft (edit mode of Screen 4)
+// Taslağı güncelle (Ekran 4 düzenleme modu)
 router.put('/:id', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({
@@ -182,7 +182,7 @@ router.put('/:id', async (req, res) => {
   }
 });
 
-// Send a draft to the pharmacy (status: draft -> pending)
+// Taslağı eczaneye gönder (durum: draft -> pending)
 router.post('/:id/submit', async (req, res) => {
   if (!req.user) {
     return res.status(401).json({

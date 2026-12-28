@@ -9,14 +9,14 @@ import prescriptionService from '../../services/prescriptionService.js';
 import '../../styles/doctor.css';
 
 /*
- * Screen 4: Prescription form.
- * The same page is used for two things:
- *  - /doctor/prescriptions/create   -> create a new prescription
- *  - /doctor/prescriptions/:id/edit -> edit an existing draft
+ * Ekran 4: Reçete formu.
+ * Aynı sayfa iki iş için kullanılır:
+ *  - /doctor/prescriptions/create   -> yeni reçete oluşturma
+ *  - /doctor/prescriptions/:id/edit -> mevcut bir taslağı düzenleme
  */
 
-// Returns one empty medicine row for the form.
-// clientId is only used by React as a key; it is never sent to the server.
+// Form için boş bir ilaç satırı döndürür.
+// clientId sadece React'in key'i için kullanılır; sunucuya hiç gönderilmez.
 function createEmptyItem() {
   return {
     clientId: crypto.randomUUID(),
@@ -27,9 +27,9 @@ function createEmptyItem() {
   };
 }
 
-// Checks the form before it is sent.
-// Returns an error message, or an empty string if everything is OK.
-// (The backend checks the same rules again, so this is only for a faster message.)
+// Formu göndermeden önce kontrol eder.
+// Hata mesajı döndürür; her şey doğruysa boş metin döndürür.
+// (Backend aynı kuralları tekrar kontrol eder; bu sadece hızlı bir mesaj vermek için.)
 function validateForm(patientReference, items) {
   if (patientReference.trim().length === 0) {
     return 'Patient reference is required.';
@@ -64,8 +64,8 @@ function validateForm(patientReference, items) {
   return '';
 }
 
-// Converts the form state into the JSON body the backend expects.
-// Quantity becomes a number, and empty instructions become null.
+// Form verisini backend'in beklediği JSON gövdesine çevirir.
+// Miktar sayıya çevrilir, boş talimat null olur.
 function toRequestBody(patientReference, items) {
   return {
     patientReference: patientReference.trim(),
@@ -79,26 +79,26 @@ function toRequestBody(patientReference, items) {
 }
 
 export default function CreatePrescription() {
-  // If the URL has an id, we are editing an existing draft.
+  // URL'de id varsa mevcut bir taslağı düzenliyoruz.
   const { id } = useParams();
   const isEditMode = id !== undefined;
   const navigate = useNavigate();
 
-  // --- Form data ---
-  // Coming from "My Patients" -> "New": the patient reference is filled in.
+  // --- Form verileri ---
+  // "My Patients" -> "New" ile gelindiyse hasta referansı dolu gelir.
   const location = useLocation();
   const [patientReference, setPatientReference] = useState(
     isEditMode ? '' : (location.state?.patientReference ?? '')
   );
   const [items, setItems] = useState(() => [createEmptyItem()]);
 
-  // --- Page state ---
-  const [loading, setLoading] = useState(isEditMode); // loading the draft (edit mode only)
-  const [loadError, setLoadError] = useState('');     // the draft could not be loaded
-  const [saving, setSaving] = useState(false);        // a save request is running
-  const [error, setError] = useState('');             // validation or save error shown above the form
+  // --- Sayfa durumu ---
+  const [loading, setLoading] = useState(isEditMode); // taslak yükleniyor (sadece düzenleme modu)
+  const [loadError, setLoadError] = useState('');     // taslak yüklenemedi
+  const [saving, setSaving] = useState(false);        // kaydetme isteği sürüyor
+  const [error, setError] = useState('');             // formun üstünde gösterilen doğrulama veya kaydetme hatası
 
-  // Edit mode: load the draft from the server and fill the form with it.
+  // Düzenleme modu: taslağı sunucudan yükle ve formu doldur.
   useEffect(() => {
     if (!isEditMode) return;
 
@@ -138,20 +138,20 @@ export default function CreatePrescription() {
 
     loadPrescription();
 
-    // If the user leaves the page before loading ends, ignore the result.
+    // Kullanıcı yükleme bitmeden sayfadan çıkarsa sonucu yok say.
     return () => {
       active = false;
     };
   }, [id, isEditMode]);
 
-  // --- Medicine row helpers ---
+  // --- İlaç satırı yardımcıları ---
 
-  // "Add medicine" button: adds a new empty row.
+  // "Add medicine" butonu: yeni boş bir satır ekler.
   function addItem() {
     setItems((previous) => [...previous, createEmptyItem()]);
   }
 
-  // Changes one field (medicine, dosage, quantity or instructions) of one row.
+  // Bir satırın tek bir alanını değiştirir (ilaç, dozaj, miktar veya talimat).
   function updateItem(clientId, field, value) {
     setItems((previous) =>
       previous.map((item) =>
@@ -160,22 +160,22 @@ export default function CreatePrescription() {
     );
   }
 
-  // "Remove medicine" button: deletes one row.
+  // "Remove medicine" butonu: bir satırı siler.
   function removeItem(clientId) {
     setItems((previous) => previous.filter((item) => item.clientId !== clientId));
   }
 
-  // Runs when "Save draft" or "Save and submit" is clicked.
-  // Steps: 1) check the form, 2) save the draft, 3) submit it if asked,
-  //        4) go to the detail page with a message.
+  // "Save draft" veya "Save and submit" tıklanınca çalışır.
+  // Adımlar: 1) formu kontrol et, 2) taslağı kaydet, 3) istendiyse gönder,
+  //          4) mesajla detay sayfasına git.
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
 
-    // Which button was clicked? ("draft" or "submit")
+    // Hangi butona tıklandı? ("draft" veya "submit")
     const shouldSubmit = event.nativeEvent.submitter?.value === 'submit';
 
-    // 1) Check the form
+    // 1) Formu kontrol et
     const validationError = validateForm(patientReference, items);
     if (validationError) {
       setError(validationError);
@@ -184,7 +184,7 @@ export default function CreatePrescription() {
 
     setSaving(true);
 
-    // 2) Save: create a new draft, or update the existing one
+    // 2) Kaydet: yeni taslak oluştur veya mevcut taslağı güncelle
     let saved;
     try {
       const body = toRequestBody(patientReference, items);
@@ -197,9 +197,9 @@ export default function CreatePrescription() {
       return;
     }
 
-    // 3) Submit to the pharmacy (only for "Save and submit").
-    // If this fails, the draft is already saved, so we still go to the detail page.
-    // This stops the user from creating the same prescription twice.
+    // 3) Eczaneye gönder (sadece "Save and submit" için).
+    // Bu adım başarısız olsa da taslak kaydedilmiştir; yine detay sayfasına gidilir.
+    // Böylece kullanıcı aynı reçeteyi iki kez oluşturmaz.
     let message = 'Draft saved.';
 
     if (shouldSubmit) {
@@ -215,9 +215,9 @@ export default function CreatePrescription() {
     navigate(`/doctor/prescriptions/${saved.id}`, { state: { message } });
   }
 
-  // --- What the page shows ---
+  // --- Sayfada gösterilenler ---
 
-  // Edit mode: still loading the draft
+  // Düzenleme modu: taslak hâlâ yükleniyor
   if (loading) {
     return (
       <section className="doctor-page">
@@ -226,7 +226,7 @@ export default function CreatePrescription() {
     );
   }
 
-  // Edit mode: the draft could not be loaded (not found, or not a draft anymore)
+  // Düzenleme modu: taslak yüklenemedi (bulunamadı veya artık taslak değil)
   if (loadError) {
     return (
       <section className="doctor-page">
@@ -236,7 +236,7 @@ export default function CreatePrescription() {
     );
   }
 
-    // The form
+    // Form
   return (
     <section className="doctor-page">
       <PageTitle
@@ -248,18 +248,18 @@ export default function CreatePrescription() {
             : 'Add the patient and the medicines, then save a draft or send it to the pharmacy.'
         }
       >
-        {/* Way back to the list (replaces the old breadcrumb) */}
+        {/* Listeye geri dönüş (eski breadcrumb yerine) */}
         <Link className="button button-secondary" to="/doctor/prescriptions">
           <ArrowLeft size={18} aria-hidden="true" />
           My prescriptions
         </Link>
       </PageTitle>
 
-      {/* Error message (validation or server error) */}
+      {/* Hata mesajı (doğrulama veya sunucu hatası) */}
       {error && <Alert>{error}</Alert>}
 
       <form className="prescription-form card" onSubmit={handleSubmit}>
-        {/* Patient reference field */}
+        {/* Hasta referansı alanı */}
         <div className="prescription-field patient-field">
           <label htmlFor="patient-reference">
             Patient reference
@@ -283,7 +283,7 @@ export default function CreatePrescription() {
 
         <hr className="form-divider" />
 
-        {/* Medicine list: one card (fieldset) per medicine */}
+        {/* İlaç listesi: her ilaç için bir kart (fieldset) */}
         <h2 className="section-title">Medicines</h2>
 
         {items.length === 0 && <p className="empty-state">No medicines added yet.</p>}
@@ -292,11 +292,11 @@ export default function CreatePrescription() {
           <fieldset className="prescription-item" key={item.clientId}>
             <legend className="sr-only">Medicine {index + 1}</legend>
 
-            {/* Top row: number, medicine search / selected medicine, remove button */}
+            {/* Üst satır: numara, ilaç arama / seçili ilaç, silme butonu */}
             <div className="item-header">
               <span className="item-number" aria-hidden="true">{index + 1}</span>
 
-              {/* Medicine search box (see components/doctor/MedicineSearch.jsx) */}
+              {/* İlaç arama kutusu (bkz. components/doctor/MedicineSearch.jsx) */}
               <MedicineSearch
                 id={`medicine-${item.clientId}`}
                 selectedMedicine={item.medicine}
@@ -313,7 +313,7 @@ export default function CreatePrescription() {
               </button>
             </div>
 
-            {/* Fields: dosage and quantity side by side, instructions below */}
+            {/* Alanlar: dozaj ve miktar yan yana, talimat altta */}
             <div className="item-fields">
               <div className="prescription-field">
                 <label htmlFor={`dosage-${item.clientId}`}>
@@ -358,8 +358,8 @@ export default function CreatePrescription() {
                 />
               </div>
 
-              {/* Stock warning: shown when quantity is more than the stock.
-                  It does not block saving; the pharmacist checks stock later. */}
+              {/* Stok uyarısı: miktar stoktan fazlaysa gösterilir.
+                  Kaydetmeyi engellemez; stoğu daha sonra eczacı kontrol eder. */}
               {item.medicine && Number(item.quantity) > item.medicine.stockQuantity && (
                 <p className="stock-warning full-width" role="status">
                   <TriangleAlert size={18} aria-hidden="true" />
@@ -380,8 +380,8 @@ export default function CreatePrescription() {
           Add medicine
         </button>
 
-        {/* Bottom buttons. Both are submit buttons; handleSubmit reads
-            their value ("draft" / "submit") to know which one was clicked. */}
+        {/* Alt butonlar. İkisi de submit butonu; handleSubmit hangisine
+            tıklandığını value değerinden ("draft" / "submit") anlar. */}
         <div className="form-footer">
           <Button
             type="submit"

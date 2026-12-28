@@ -20,15 +20,15 @@ import { statusLabels } from '../../utils/prescriptionStatus.js';
 import '../../styles/doctor.css';
 
 /*
- * Screen 3: "My Prescriptions" list (/doctor/prescriptions).
- * Shows only the prescriptions of the signed-in doctor (the backend filters them).
+ * Ekran 3: "Reçetelerim" listesi (/doctor/prescriptions).
+ * Sadece giriş yapan doktorun reçetelerini gösterir (filtreyi backend yapar).
  */
 
-// Filter chips above the table: "all" + every status
+// Tablonun üstündeki filtre butonları: "all" + her durum
 const filterOptions = ['all', 'draft', 'pending', 'approved', 'filled', 'cancelled'];
 
 export default function PrescriptionList() {
-  // Message from the previous page (for example after deleting a draft)
+  // Önceki sayfadan gelen mesaj (örneğin bir taslak silindikten sonra)
   const location = useLocation();
   const [message, setMessage] = useState(location.state?.message ?? '');
 
@@ -36,19 +36,19 @@ export default function PrescriptionList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // Search box text and the selected filter chip
-  // "My Patients" -> "Prescriptions" opens this page already searching for the patient.
+  // Arama kutusundaki yazı ve seçili filtre
+  // "My Patients" -> "Prescriptions" bu sayfayı o hasta aranmış şekilde açar.
   const [search, setSearch] = useState(location.state?.search ?? '');
-  // Dashboard boxes open this page with a status already selected.
+  // Dashboard kutuları bu sayfayı bir durum seçili şekilde açar.
   const [statusFilter, setStatusFilter] = useState(
     filterOptions.includes(location.state?.status) ? location.state.status : 'all'
   );
 
   
-  // Sort by date: 'desc' = newest first, 'asc' = oldest first
+  // Tarihe göre sıralama: 'desc' = en yeni üstte, 'asc' = en eski üstte
   const [sortOrder, setSortOrder] = useState('desc');
 
-  // Load the list when the page opens.
+  // Sayfa açılınca listeyi yükle.
   useEffect(() => {
     let active = true;
 
@@ -81,13 +81,13 @@ export default function PrescriptionList() {
     };
   }, []);
 
-  // How many prescriptions each status has (shown on the chips)
+  // Her durumda kaç reçete olduğu (filtre butonlarında gösterilir)
   const counts = { all: prescriptions.length };
   for (const prescription of prescriptions) {
     counts[prescription.status] = (counts[prescription.status] ?? 0) + 1;
   }
 
-  // Rows that match the search text and the selected chip
+  // Arama yazısına ve seçili filtreye uyan satırlar
   const term = search.trim().toLowerCase();
   const visiblePrescriptions = prescriptions.filter((prescription) => {
     const matchesStatus = statusFilter === 'all' || prescription.status === statusFilter;
@@ -99,25 +99,25 @@ export default function PrescriptionList() {
     return matchesStatus && matchesSearch;
   });
 
-  // Sort the visible rows by creation date (same date -> by id)
+  // Görünen satırları oluşturma tarihine göre sırala (tarih aynıysa id'ye göre)
   const sortedPrescriptions = [...visiblePrescriptions].sort((a, b) => {
     const difference = new Date(a.created_at) - new Date(b.created_at) || a.id - b.id;
     return sortOrder === 'asc' ? difference : -difference;
   });
 
-  // Click on the "Date Created" header: switch between newest and oldest first
+  // "Date Created" başlığına tıklanınca en yeni / en eski arasında geçiş yap
   function toggleSortOrder() {
     setSortOrder((previous) => (previous === 'desc' ? 'asc' : 'desc'));
   }
 
-  // "Clear filters" button: show all prescriptions again
+  // "Clear filters" butonu: bütün reçeteleri tekrar göster
   function clearFilters() {
     setSearch('');
     setStatusFilter('all');
   }
   return (
     <section className="doctor-page">
-      {/* Title and "New prescription" button */}
+      {/* Başlık ve "New prescription" butonu */}
       <PageTitle
         icon={ClipboardList}
         title="My Prescriptions"
@@ -133,12 +133,12 @@ export default function PrescriptionList() {
         <SuccessMessage onClose={() => setMessage('')}>{message}</SuccessMessage>
       )}
 
-      {/* Loading: gray placeholder rows */}
+      {/* Yükleniyor: gri yer tutucu satırlar */}
       {loading && <TableSkeleton />}
 
       {!loading && error && <p className="alert" role="alert">{error}</p>}
 
-            {/* The doctor has no prescriptions at all */}
+            {/* Doktorun hiç reçetesi yok */}
       {!loading && !error && prescriptions.length === 0 && (
         <div className="prescription-table-wrapper">
           <div className="empty-panel">
@@ -157,7 +157,7 @@ export default function PrescriptionList() {
 
       {!loading && !error && prescriptions.length > 0 && (
         <>
-          {/* Search box and status filter chips */}
+          {/* Arama kutusu ve durum filtre butonları */}
           <div className="list-toolbar">
             <div className="search-input">
               <Search size={18} aria-hidden="true" />
@@ -190,7 +190,7 @@ export default function PrescriptionList() {
 
           <div className="prescription-table-wrapper">
             {sortedPrescriptions.length === 0 ? (
-              /* Nothing matches the search or the chip */
+              // Arama veya filtreye uyan reçete yok
               <div className="empty-panel">
                 <span className="empty-panel-icon">
                   <SearchX size={32} aria-hidden="true" />
@@ -202,7 +202,7 @@ export default function PrescriptionList() {
                 </button>
               </div>
             ) : (
-              /* "responsive-table": on small screens each row becomes a card (see doctor.css) */
+              // "responsive-table": küçük ekranlarda her satır bir karta dönüşür (bkz. doctor.css)
               <table className="prescription-table responsive-table">
                 <thead>
                   <tr>
@@ -232,7 +232,7 @@ export default function PrescriptionList() {
                 <tbody>
                   {sortedPrescriptions.map((prescription) => (
                     <tr key={prescription.id}>
-                      {/* data-label: column name shown on small screens */}
+                      {/* data-label: küçük ekranlarda gösterilen sütun adı */}
                       <td data-label="Prescription ID">
                         <span className="cell-with-icon">
                           <span className="rx-icon" aria-hidden="true">Rx</span>
@@ -249,7 +249,7 @@ export default function PrescriptionList() {
                       <td data-label="Status">
                         <StatusBadge status={prescription.status} />
                       </td>
-                      {/* Opens the detail page (Screen 5) */}
+                      {/* Detay sayfasını açar (Ekran 5) */}
                       <td data-label="Actions">
                         <Link className="table-link row-link" to={`/doctor/prescriptions/${prescription.id}`}>
                           View

@@ -3,11 +3,11 @@ import { Pill, RefreshCw, Search, X } from 'lucide-react';
 import medicineService from '../../services/medicineService.js';
 
 /**
- * Searchable medicine picker used in each prescription item.
+ * Her reçete kaleminde kullanılan aranabilir ilaç seçici.
  * Props:
- *  - id: unique id for the search input (label association)
- *  - selectedMedicine: { id, name, unit, stockQuantity } or null
- *  - onSelect: called with the chosen medicine, or null to clear the selection
+ *  - id: arama kutusunun benzersiz id'si (label bağlantısı için)
+ *  - selectedMedicine: { id, name, unit, stockQuantity } veya null
+ *  - onSelect: seçilen ilaçla çağrılır; seçimi temizlemek için null ile çağrılır
  */
 export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
   const [query, setQuery] = useState('');
@@ -15,17 +15,17 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState('');
 
-  // Search starts only after at least 2 letters.
+  // Arama en az 2 harf yazıldıktan sonra başlar.
   const term = query.trim();
   const canSearch = term.length >= 2;
 
-  // Calls GET /api/medicines?search=... while the user types.
+  // Kullanıcı yazarken GET /api/medicines?search=... isteğini atar.
   useEffect(() => {
     if (!canSearch) return;
 
     let active = true;
 
-    // Wait until the user stops typing before calling the API.
+    // API'yi çağırmadan önce kullanıcının yazmayı bırakmasını bekle.
     const timer = setTimeout(async () => {
       setSearching(true);
       try {
@@ -48,8 +48,8 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
     };
   }, [term, canSearch]);
 
-  // The user clicked a result. Send it to the form and clear the search box.
-  // (Server fields use snake_case: stock_quantity. Our form uses camelCase: stockQuantity.)
+  // Kullanıcı bir sonuca tıkladı. Onu forma gönder ve arama kutusunu temizle.
+  // (Sunucu alanları snake_case kullanır: stock_quantity. Formumuz camelCase kullanır: stockQuantity.)
   function handleSelect(medicine) {
     onSelect({
       id: medicine.id,
@@ -61,7 +61,7 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
     setResults([]);
   }
 
-  // A medicine is already selected: show it as a chip with a "Change" button.
+  // Bir ilaç zaten seçili: onu "Change" butonlu bir etiket olarak göster.
   if (selectedMedicine) {
     return (
       <div className="medicine-search medicine-selected">
@@ -83,7 +83,7 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
     );
   }
 
-  // No medicine selected yet: show the search box and the results list.
+  // Henüz ilaç seçilmedi: arama kutusunu ve sonuç listesini göster.
   const visibleResults = canSearch ? results : [];
 
   return (
@@ -118,7 +118,7 @@ export default function MedicineSearch({ id, selectedMedicine, onSelect }) {
         <small className="search-status">No medicines found.</small>
       )}
 
-      {/* Dropdown with the search results */}
+      {/* Arama sonuçlarının açılır listesi */}
       {visibleResults.length > 0 && (
         <ul className="medicine-results">
           {visibleResults.map((medicine) => (
